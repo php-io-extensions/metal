@@ -1,5 +1,14 @@
 # Log
 
+## 2026-12-03
+
+* `MTLRenderCommandEncoder::setDepthStencilState` refuses `null` (site `metal-depth-stencil-null`): Apple's G13X render context reads through nil and the process dies (SIGSEGV), though the header and the stub take an optional state. Probe build: `tests/Probes/NullObjectTest.php` 1 passed; release build, zhp: `tests/GateTest.php` 1 passed. [errors](architecture/errors.md)
+* `MTLBlitCommandEncoder::copyFromBufferSourceOffsetToBufferDestinationOffsetSize` binds `copyFromBuffer:sourceOffset:toBuffer:destinationOffset:size:`, beside the three copies already bound. A copy whose offset plus size passes either buffer's length is refused (site `metal-buffer-copy-range`): a size of 4096 or more from 16-byte buffers aborts the process in IOGPU without it, while sizes to 32 and offsets past the end complete. `MTLRenderCommandEncoder::drawIndexedPrimitivesIndexCountIndexTypeIndexBufferIndexBufferOffsetInstanceCount` binds `drawIndexedPrimitives:indexCount:indexType:indexBuffer:indexBufferOffset:instanceCount:`. Probed with negative and large counts, offsets and instance counts, none crashes, so it keeps no site, as its uninstanced sibling. `tests/CommandTest.php` copies bytes between buffers at their offsets; `tests/InstancedDrawTest.php` draws through an index buffer with zero and one instance. Probe build: `tests/Probes/BufferCopyRangeTest.php` 1 passed; release build, zhp: 8 passed. [errors](architecture/errors.md)
+
+## 2026-12-02
+
+* `MTLRenderCommandEncoder::setVertexTextureAtIndex` and `setVertexSamplerStateAtIndex` bind `setVertexTexture:atIndex:` and `setVertexSamplerState:atIndex:`, as their fragment twins are bound. A negative index is refused, as the fragment setters' is: sites `metal-vertex-texture-index` and `metal-vertex-sampler-index`, each with its row in `tests/Probes/EncoderIndexTest.php` (refused with the site kept, SIGSEGV with it off, on a probe build). `tests/VertexTextureTest.php` clears a texture to green on the card, samples it in a vertex function and reads green where it drew. NTS and ZTS: 57 passed, 14 probes skipped; probe build: 7 passed. [bindings](api/bindings.md) [errors](architecture/errors.md)
+
 ## 2026-11-19
 
 * `MTLRenderCommandEncoder::drawPrimitivesVertexStartVertexCountInstanceCount` binds `drawPrimitives:vertexStart:vertexCount:instanceCount:`. Zero instances leave the clear; one instance draws the triangle. NTS and ZTS: 55 passed, 12 probes skipped. The on-screen layer present was not run. [bindings](api/bindings.md)

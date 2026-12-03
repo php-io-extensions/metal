@@ -385,6 +385,11 @@ ZEND_METHOD(MTLRenderCommandEncoder, setDepthStencilState)
 		Z_PARAM_OBJ_OF_CLASS_OR_NULL(state, metal_ce_MTLDepthStencilState)
 	ZEND_PARSE_PARAMETERS_END();
 
+	if (!METAL_PROBE_OFF("metal-depth-stencil-null") && (state == NULL)) {
+		zend_argument_value_error(1, "must not be null"); /* binding:metal-depth-stencil-null */
+		RETURN_THROWS();
+	}
+
 	METAL_BEGIN
 		[(id<MTLRenderCommandEncoder>) THIS_ID setDepthStencilState:(state != NULL ? (id<MTLDepthStencilState>) METAL_ID(state) : nil)];
 	METAL_END
@@ -491,6 +496,46 @@ ZEND_METHOD(MTLRenderCommandEncoder, setFragmentBytesLengthAtIndex)
 
 	METAL_BEGIN
 		[(id<MTLRenderCommandEncoder>) THIS_ID setFragmentBytes:pointer length:(NSUInteger) length atIndex:(NSUInteger) index];
+	METAL_END
+}
+
+ZEND_METHOD(MTLRenderCommandEncoder, setVertexTextureAtIndex)
+{
+	zend_object *texture = NULL;
+	zend_long index;
+
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_OBJ_OF_CLASS_OR_NULL(texture, metal_ce_MTLTexture)
+		Z_PARAM_LONG(index)
+	ZEND_PARSE_PARAMETERS_END();
+
+	if (!METAL_PROBE_OFF("metal-vertex-texture-index") && (index < 0)) {
+		zend_argument_value_error(2, "must be greater than or equal to 0"); /* binding:metal-vertex-texture-index */
+		RETURN_THROWS();
+	}
+
+	METAL_BEGIN
+		[(id<MTLRenderCommandEncoder>) THIS_ID setVertexTexture:(texture != NULL ? (id<MTLTexture>) METAL_ID(texture) : nil) atIndex:(NSUInteger) index];
+	METAL_END
+}
+
+ZEND_METHOD(MTLRenderCommandEncoder, setVertexSamplerStateAtIndex)
+{
+	zend_object *sampler = NULL;
+	zend_long index;
+
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_OBJ_OF_CLASS_OR_NULL(sampler, metal_ce_MTLSamplerState)
+		Z_PARAM_LONG(index)
+	ZEND_PARSE_PARAMETERS_END();
+
+	if (!METAL_PROBE_OFF("metal-vertex-sampler-index") && (index < 0)) {
+		zend_argument_value_error(2, "must be greater than or equal to 0"); /* binding:metal-vertex-sampler-index */
+		RETURN_THROWS();
+	}
+
+	METAL_BEGIN
+		[(id<MTLRenderCommandEncoder>) THIS_ID setVertexSamplerState:(sampler != NULL ? (id<MTLSamplerState>) METAL_ID(sampler) : nil) atIndex:(NSUInteger) index];
 	METAL_END
 }
 
@@ -620,6 +665,30 @@ ZEND_METHOD(MTLRenderCommandEncoder, drawIndexedPrimitivesIndexCountIndexTypeInd
 	METAL_END
 }
 
+ZEND_METHOD(MTLRenderCommandEncoder, drawIndexedPrimitivesIndexCountIndexTypeIndexBufferIndexBufferOffsetInstanceCount)
+{
+	zend_object *primitive, *index_type, *buffer;
+	zend_long count, offset, instances;
+
+	ZEND_PARSE_PARAMETERS_START(6, 6)
+		Z_PARAM_OBJ_OF_CLASS(primitive, metal_ce_MTLPrimitiveType)
+		Z_PARAM_LONG(count)
+		Z_PARAM_OBJ_OF_CLASS(index_type, metal_ce_MTLIndexType)
+		Z_PARAM_OBJ_OF_CLASS(buffer, metal_ce_MTLBuffer)
+		Z_PARAM_LONG(offset)
+		Z_PARAM_LONG(instances)
+	ZEND_PARSE_PARAMETERS_END();
+
+	METAL_BEGIN
+		[(id<MTLRenderCommandEncoder>) THIS_ID drawIndexedPrimitives:(MTLPrimitiveType) metal_enum_param(primitive, 0)
+			indexCount:(NSUInteger) count
+			indexType:(MTLIndexType) metal_enum_param(index_type, 0)
+			indexBuffer:(id<MTLBuffer>) METAL_ID(buffer)
+			indexBufferOffset:(NSUInteger) offset
+			instanceCount:(NSUInteger) instances];
+	METAL_END
+}
+
 ZEND_METHOD(MTLRenderCommandEncoder, endEncoding)
 {
 	ZEND_PARSE_PARAMETERS_NONE();
@@ -719,6 +788,36 @@ ZEND_METHOD(MTLBlitCommandEncoder, copyFromBufferSourceOffsetSourceBytesPerRowSo
 			destinationSlice:(NSUInteger) slice
 			destinationLevel:(NSUInteger) level
 			destinationOrigin:metal_origin_from(origin)];
+	METAL_END
+}
+
+ZEND_METHOD(MTLBlitCommandEncoder, copyFromBufferSourceOffsetToBufferDestinationOffsetSize)
+{
+	zend_object *source, *destination;
+	zend_long source_offset, destination_offset, size;
+
+	ZEND_PARSE_PARAMETERS_START(5, 5)
+		Z_PARAM_OBJ_OF_CLASS(source, metal_ce_MTLBuffer)
+		Z_PARAM_LONG(source_offset)
+		Z_PARAM_OBJ_OF_CLASS(destination, metal_ce_MTLBuffer)
+		Z_PARAM_LONG(destination_offset)
+		Z_PARAM_LONG(size)
+	ZEND_PARSE_PARAMETERS_END();
+
+	NSUInteger source_length = [(id<MTLBuffer>) METAL_ID(source) length];
+	NSUInteger destination_length = [(id<MTLBuffer>) METAL_ID(destination) length];
+	if (!METAL_PROBE_OFF("metal-buffer-copy-range") && ((NSUInteger) source_offset > source_length || (NSUInteger) size > source_length - (NSUInteger) source_offset
+		|| (NSUInteger) destination_offset > destination_length || (NSUInteger) size > destination_length - (NSUInteger) destination_offset)) {
+		zend_argument_value_error(5, "must fit in both buffers from their offsets"); /* binding:metal-buffer-copy-range */
+		RETURN_THROWS();
+	}
+
+	METAL_BEGIN
+		[(id<MTLBlitCommandEncoder>) THIS_ID copyFromBuffer:(id<MTLBuffer>) METAL_ID(source)
+			sourceOffset:(NSUInteger) source_offset
+			toBuffer:(id<MTLBuffer>) METAL_ID(destination)
+			destinationOffset:(NSUInteger) destination_offset
+			size:(NSUInteger) size];
 	METAL_END
 }
 

@@ -5,7 +5,7 @@ description: An NSError comes back by reference as ext-appkit's NSError; an NSEx
 resource: src/runtime.m
 tags: [metal, errors]
 status: draft
-generated: { by: claude/opus-5.5, at: 2026-11-06T16:00:00-05:00 }
+generated: { by: claude/opus-5.5, at: 2026-12-03T04:30:37Z }
 sources:
   - id: runtime
     resource: src/runtime.m
@@ -35,8 +35,12 @@ A refusal is kept only where a probe build shows the native call crash without i
 | `metal-shader-bytes-length` | `setVertexBytes` / `setFragmentBytes` string shorter than `$length` | SIGSEGV under libgmalloc |
 | `metal-vertex-buffer-index` | `setVertexBufferOffsetAtIndex` index below 0 | SIGSEGV: the encoder writes its binding table at NSUIntegerMax |
 | `metal-shader-bytes-index` | `setVertexBytes` / `setFragmentBytes` index below 0 | SIGSEGV |
+| `metal-vertex-texture-index` | `setVertexTextureAtIndex` index below 0 | SIGSEGV |
+| `metal-vertex-sampler-index` | `setVertexSamplerStateAtIndex` index below 0 | SIGSEGV |
 | `metal-fragment-texture-index` | `setFragmentTextureAtIndex` index below 0 | SIGSEGV |
 | `metal-fragment-sampler-index` | `setFragmentSamplerStateAtIndex` index below 0 | SIGSEGV |
+| `metal-depth-stencil-null` | `setDepthStencilState` given `null` | SIGSEGV: Apple's G13X render context reads through nil (`EXC_BAD_ACCESS` at `0x48` in `-[AGXG13XFamilyRenderContext setDepthStencilState:]`) |
+| `metal-buffer-copy-range` | `copyFromBufferSourceOffsetToBufferDestinationOffsetSize` whose offset plus size passes either buffer's length | SIGABRT: IOGPU asserts in `_ioGPUResourceListAddResourceEntry` once the size runs a page past the end |
 
 Any other address is trusted. Every other integer reaches Metal as `(NSUInteger)`, negative ones included: Metal takes the value, or raises an `NSException` (under `METAL_ERROR_MODE=1`) that becomes `MetalException`. A positive index past Metal's limit (1000) does not crash the encoder; only the wrapped negative one does. `setColorspace(0)` is a NULL `CGColorSpaceRef`, which Core Animation takes.
 

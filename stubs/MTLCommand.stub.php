@@ -211,6 +211,10 @@ final class MTLRenderCommandEncoder
     /** $bytes must hold $length bytes. */
     public function setFragmentBytesLengthAtIndex(string $bytes, int $length, int $index): void {}
 
+    public function setVertexTextureAtIndex(?MTLTexture $texture, int $index): void {}
+
+    public function setVertexSamplerStateAtIndex(?MTLSamplerState $sampler, int $index): void {}
+
     public function setFragmentTextureAtIndex(?MTLTexture $texture, int $index): void {}
 
     public function setFragmentSamplerStateAtIndex(?MTLSamplerState $sampler, int $index): void {}
@@ -224,6 +228,8 @@ final class MTLRenderCommandEncoder
     public function drawPrimitivesVertexStartVertexCountInstanceCount(MTLPrimitiveType $primitiveType, int $vertexStart, int $vertexCount, int $instanceCount): void {}
 
     public function drawIndexedPrimitivesIndexCountIndexTypeIndexBufferIndexBufferOffset(MTLPrimitiveType $primitiveType, int $indexCount, MTLIndexType $indexType, MTLBuffer $indexBuffer, int $indexBufferOffset): void {}
+
+    public function drawIndexedPrimitivesIndexCountIndexTypeIndexBufferIndexBufferOffsetInstanceCount(MTLPrimitiveType $primitiveType, int $indexCount, MTLIndexType $indexType, MTLBuffer $indexBuffer, int $indexBufferOffset, int $instanceCount): void {}
 
     public function endEncoding(): void {}
 
@@ -245,6 +251,8 @@ final class MTLBlitCommandEncoder
     public function copyFromTextureSourceSliceSourceLevelSourceOriginSourceSizeToBufferDestinationOffsetDestinationBytesPerRowDestinationBytesPerImage(MTLTexture $sourceTexture, int $sourceSlice, int $sourceLevel, MTLOrigin $sourceOrigin, MTLSize $sourceSize, MTLBuffer $destinationBuffer, int $destinationOffset, int $destinationBytesPerRow, int $destinationBytesPerImage): void {}
 
     public function copyFromBufferSourceOffsetSourceBytesPerRowSourceBytesPerImageSourceSizeToTextureDestinationSliceDestinationLevelDestinationOrigin(MTLBuffer $sourceBuffer, int $sourceOffset, int $sourceBytesPerRow, int $sourceBytesPerImage, MTLSize $sourceSize, MTLTexture $destinationTexture, int $destinationSlice, int $destinationLevel, MTLOrigin $destinationOrigin): void {}
+
+    public function copyFromBufferSourceOffsetToBufferDestinationOffsetSize(MTLBuffer $sourceBuffer, int $sourceOffset, MTLBuffer $destinationBuffer, int $destinationOffset, int $size): void {}
 
     public function synchronizeResource(MTLTexture|MTLBuffer $resource): void {}
 

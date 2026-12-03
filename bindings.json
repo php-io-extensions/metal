@@ -16,7 +16,11 @@
     "metal-vertex-buffer-index": {"kind": "refusal", "outcome": 1, "probe": "tests/Probes/EncoderIndexTest.php"},
     "metal-shader-bytes-index": {"kind": "refusal", "outcome": 1, "probe": "tests/Probes/EncoderIndexTest.php"},
     "metal-fragment-texture-index": {"kind": "refusal", "outcome": 1, "probe": "tests/Probes/EncoderIndexTest.php"},
-    "metal-fragment-sampler-index": {"kind": "refusal", "outcome": 1, "probe": "tests/Probes/EncoderIndexTest.php"}
+    "metal-fragment-sampler-index": {"kind": "refusal", "outcome": 1, "probe": "tests/Probes/EncoderIndexTest.php"},
+    "metal-vertex-texture-index": {"kind": "refusal", "outcome": 1, "probe": "tests/Probes/EncoderIndexTest.php"},
+    "metal-vertex-sampler-index": {"kind": "refusal", "outcome": 1, "probe": "tests/Probes/EncoderIndexTest.php"},
+    "metal-buffer-copy-range": {"kind": "refusal", "outcome": 1, "probe": "tests/Probes/BufferCopyRangeTest.php"},
+    "metal-depth-stencil-null": {"kind": "refusal", "outcome": 1, "probe": "tests/Probes/NullObjectTest.php"}
   },
   "typemap": {}
 }

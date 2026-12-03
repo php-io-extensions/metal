@@ -52,3 +52,20 @@ it('copies a texture through a buffer and back', function (): void {
 
     expect(textureBytes($copy, 16, $region, 0))->toBe($bytes);
 });
+
+it('copies bytes from one buffer into another at their offsets', function (): void {
+    $source = device()->newBufferWithBytesLengthOptions('abcdefghijklmnop', 16, MTLResourceOptions::STORAGE_MODE_SHARED);
+    $destination = device()->newBufferWithBytesLengthOptions(str_repeat('.', 16), 16, MTLResourceOptions::STORAGE_MODE_SHARED);
+    $read = sharedTexture(4, 1);
+
+    $commands = device()->newCommandQueue()->commandBuffer();
+    $blit = $commands->blitCommandEncoder();
+    $blit->copyFromBufferSourceOffsetToBufferDestinationOffsetSize($source, 4, $destination, 8, 8);
+    $blit->copyFromBufferSourceOffsetSourceBytesPerRowSourceBytesPerImageSourceSizeToTextureDestinationSliceDestinationLevelDestinationOrigin($destination, 0, 16, 16, new MTLSize(4, 1, 1), $read, 0, 0, new MTLOrigin(0, 0, 0));
+    $blit->endEncoding();
+    $commands->commit();
+    $commands->waitUntilCompleted();
+
+    expect($commands->status())->toBe(MTLCommandBufferStatus::COMPLETED)
+        ->and(textureBytes($read, 16, new MTLRegion(new MTLOrigin(0, 0, 0), new MTLSize(4, 1, 1)), 0))->toBe('........efghijkl');
+});

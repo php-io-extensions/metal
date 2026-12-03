@@ -5,7 +5,7 @@ description: Metal and CAMetalLayer classes bound in 0.10.0, grouped the way the
 resource: stubs/
 tags: [metal, api]
 status: draft
-generated: { by: grok/4.7, at: 2026-10-04T22:46:00-04:00 }
+generated: { by: claude-opus/5.5, at: 2026-12-03T03:15:22Z }
 sources:
   - id: stubs
     resource: stubs/
@@ -43,6 +43,8 @@ Enums: `MTLPixelFormat`, `MTLLoadAction`, `MTLStoreAction`, `MTLPrimitiveType`, 
 # Commands
 
 `MTLCommandQueue`, `MTLCommandBuffer`, `MTLRenderPassDescriptor` and its colour, depth, and stencil attachments, `MTLRenderCommandEncoder`, `MTLBlitCommandEncoder`.
+
+The render encoder binds textures and samplers to both stages by index: `setVertexTextureAtIndex`, `setVertexSamplerStateAtIndex`, `setFragmentTextureAtIndex`, `setFragmentSamplerStateAtIndex`.
 
 `commandBuffer`, `renderCommandEncoderWithDescriptor`, and `blitCommandEncoder` return autoreleased objects and are retained by `metal_box`, so they outlive the pool.
 

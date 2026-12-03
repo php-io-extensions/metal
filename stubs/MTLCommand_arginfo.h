@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: 8dbfc0271bc89fa37394f1e33b77b6e2bf91bf6b */
+ * Stub hash: db88a4c57abcaeeab43695ddb34ed986abc35133 */
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_MTLCommandQueue___construct, 0, 0, 0)
 ZEND_END_ARG_INFO()
@@ -211,15 +211,19 @@ ZEND_END_ARG_INFO()
 
 #define arginfo_class_MTLRenderCommandEncoder_setFragmentBytesLengthAtIndex arginfo_class_MTLRenderCommandEncoder_setVertexBytesLengthAtIndex
 
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_MTLRenderCommandEncoder_setFragmentTextureAtIndex, 0, 2, IS_VOID, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_MTLRenderCommandEncoder_setVertexTextureAtIndex, 0, 2, IS_VOID, 0)
 	ZEND_ARG_OBJ_INFO(0, texture, MTLTexture, 1)
 	ZEND_ARG_TYPE_INFO(0, index, IS_LONG, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_MTLRenderCommandEncoder_setFragmentSamplerStateAtIndex, 0, 2, IS_VOID, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_MTLRenderCommandEncoder_setVertexSamplerStateAtIndex, 0, 2, IS_VOID, 0)
 	ZEND_ARG_OBJ_INFO(0, sampler, MTLSamplerState, 1)
 	ZEND_ARG_TYPE_INFO(0, index, IS_LONG, 0)
 ZEND_END_ARG_INFO()
+
+#define arginfo_class_MTLRenderCommandEncoder_setFragmentTextureAtIndex arginfo_class_MTLRenderCommandEncoder_setVertexTextureAtIndex
+
+#define arginfo_class_MTLRenderCommandEncoder_setFragmentSamplerStateAtIndex arginfo_class_MTLRenderCommandEncoder_setVertexSamplerStateAtIndex
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_MTLRenderCommandEncoder_setViewport, 0, 1, IS_VOID, 0)
 	ZEND_ARG_OBJ_INFO(0, viewport, MTLViewport, 0)
@@ -248,6 +252,15 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_MTLRenderCommandEncoder_dr
 	ZEND_ARG_OBJ_INFO(0, indexType, MTLIndexType, 0)
 	ZEND_ARG_OBJ_INFO(0, indexBuffer, MTLBuffer, 0)
 	ZEND_ARG_TYPE_INFO(0, indexBufferOffset, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_MTLRenderCommandEncoder_drawIndexedPrimitivesIndexCountIndexTypeIndexBufferIndexBufferOffsetInstanceCount, 0, 6, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, primitiveType, MTLPrimitiveType, 0)
+	ZEND_ARG_TYPE_INFO(0, indexCount, IS_LONG, 0)
+	ZEND_ARG_OBJ_INFO(0, indexType, MTLIndexType, 0)
+	ZEND_ARG_OBJ_INFO(0, indexBuffer, MTLBuffer, 0)
+	ZEND_ARG_TYPE_INFO(0, indexBufferOffset, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, instanceCount, IS_LONG, 0)
 ZEND_END_ARG_INFO()
 
 #define arginfo_class_MTLRenderCommandEncoder_endEncoding arginfo_class_MTLCommandBuffer_commit
@@ -292,6 +305,14 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_MTLBlitCommandEncoder_copy
 	ZEND_ARG_TYPE_INFO(0, destinationSlice, IS_LONG, 0)
 	ZEND_ARG_TYPE_INFO(0, destinationLevel, IS_LONG, 0)
 	ZEND_ARG_OBJ_INFO(0, destinationOrigin, MTLOrigin, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_MTLBlitCommandEncoder_copyFromBufferSourceOffsetToBufferDestinationOffsetSize, 0, 5, IS_VOID, 0)
+	ZEND_ARG_OBJ_INFO(0, sourceBuffer, MTLBuffer, 0)
+	ZEND_ARG_TYPE_INFO(0, sourceOffset, IS_LONG, 0)
+	ZEND_ARG_OBJ_INFO(0, destinationBuffer, MTLBuffer, 0)
+	ZEND_ARG_TYPE_INFO(0, destinationOffset, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, size, IS_LONG, 0)
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_MTLBlitCommandEncoder_synchronizeResource, 0, 1, IS_VOID, 0)
@@ -379,6 +400,8 @@ ZEND_METHOD(MTLRenderCommandEncoder, setFrontFacingWinding);
 ZEND_METHOD(MTLRenderCommandEncoder, setVertexBufferOffsetAtIndex);
 ZEND_METHOD(MTLRenderCommandEncoder, setVertexBytesLengthAtIndex);
 ZEND_METHOD(MTLRenderCommandEncoder, setFragmentBytesLengthAtIndex);
+ZEND_METHOD(MTLRenderCommandEncoder, setVertexTextureAtIndex);
+ZEND_METHOD(MTLRenderCommandEncoder, setVertexSamplerStateAtIndex);
 ZEND_METHOD(MTLRenderCommandEncoder, setFragmentTextureAtIndex);
 ZEND_METHOD(MTLRenderCommandEncoder, setFragmentSamplerStateAtIndex);
 ZEND_METHOD(MTLRenderCommandEncoder, setViewport);
@@ -386,6 +409,7 @@ ZEND_METHOD(MTLRenderCommandEncoder, setScissorRect);
 ZEND_METHOD(MTLRenderCommandEncoder, drawPrimitivesVertexStartVertexCount);
 ZEND_METHOD(MTLRenderCommandEncoder, drawPrimitivesVertexStartVertexCountInstanceCount);
 ZEND_METHOD(MTLRenderCommandEncoder, drawIndexedPrimitivesIndexCountIndexTypeIndexBufferIndexBufferOffset);
+ZEND_METHOD(MTLRenderCommandEncoder, drawIndexedPrimitivesIndexCountIndexTypeIndexBufferIndexBufferOffsetInstanceCount);
 ZEND_METHOD(MTLRenderCommandEncoder, endEncoding);
 ZEND_METHOD(MTLRenderCommandEncoder, pointer);
 ZEND_METHOD(MTLRenderCommandEncoder, fromPointer);
@@ -393,6 +417,7 @@ ZEND_METHOD(MTLBlitCommandEncoder, __construct);
 ZEND_METHOD(MTLBlitCommandEncoder, copyFromTextureSourceSliceSourceLevelSourceOriginSourceSizeToTextureDestinationSliceDestinationLevelDestinationOrigin);
 ZEND_METHOD(MTLBlitCommandEncoder, copyFromTextureSourceSliceSourceLevelSourceOriginSourceSizeToBufferDestinationOffsetDestinationBytesPerRowDestinationBytesPerImage);
 ZEND_METHOD(MTLBlitCommandEncoder, copyFromBufferSourceOffsetSourceBytesPerRowSourceBytesPerImageSourceSizeToTextureDestinationSliceDestinationLevelDestinationOrigin);
+ZEND_METHOD(MTLBlitCommandEncoder, copyFromBufferSourceOffsetToBufferDestinationOffsetSize);
 ZEND_METHOD(MTLBlitCommandEncoder, synchronizeResource);
 ZEND_METHOD(MTLBlitCommandEncoder, endEncoding);
 ZEND_METHOD(MTLBlitCommandEncoder, pointer);
@@ -502,6 +527,8 @@ static const zend_function_entry class_MTLRenderCommandEncoder_methods[] = {
 	ZEND_ME(MTLRenderCommandEncoder, setVertexBufferOffsetAtIndex, arginfo_class_MTLRenderCommandEncoder_setVertexBufferOffsetAtIndex, ZEND_ACC_PUBLIC)
 	ZEND_ME(MTLRenderCommandEncoder, setVertexBytesLengthAtIndex, arginfo_class_MTLRenderCommandEncoder_setVertexBytesLengthAtIndex, ZEND_ACC_PUBLIC)
 	ZEND_ME(MTLRenderCommandEncoder, setFragmentBytesLengthAtIndex, arginfo_class_MTLRenderCommandEncoder_setFragmentBytesLengthAtIndex, ZEND_ACC_PUBLIC)
+	ZEND_ME(MTLRenderCommandEncoder, setVertexTextureAtIndex, arginfo_class_MTLRenderCommandEncoder_setVertexTextureAtIndex, ZEND_ACC_PUBLIC)
+	ZEND_ME(MTLRenderCommandEncoder, setVertexSamplerStateAtIndex, arginfo_class_MTLRenderCommandEncoder_setVertexSamplerStateAtIndex, ZEND_ACC_PUBLIC)
 	ZEND_ME(MTLRenderCommandEncoder, setFragmentTextureAtIndex, arginfo_class_MTLRenderCommandEncoder_setFragmentTextureAtIndex, ZEND_ACC_PUBLIC)
 	ZEND_ME(MTLRenderCommandEncoder, setFragmentSamplerStateAtIndex, arginfo_class_MTLRenderCommandEncoder_setFragmentSamplerStateAtIndex, ZEND_ACC_PUBLIC)
 	ZEND_ME(MTLRenderCommandEncoder, setViewport, arginfo_class_MTLRenderCommandEncoder_setViewport, ZEND_ACC_PUBLIC)
@@ -509,6 +536,7 @@ static const zend_function_entry class_MTLRenderCommandEncoder_methods[] = {
 	ZEND_ME(MTLRenderCommandEncoder, drawPrimitivesVertexStartVertexCount, arginfo_class_MTLRenderCommandEncoder_drawPrimitivesVertexStartVertexCount, ZEND_ACC_PUBLIC)
 	ZEND_ME(MTLRenderCommandEncoder, drawPrimitivesVertexStartVertexCountInstanceCount, arginfo_class_MTLRenderCommandEncoder_drawPrimitivesVertexStartVertexCountInstanceCount, ZEND_ACC_PUBLIC)
 	ZEND_ME(MTLRenderCommandEncoder, drawIndexedPrimitivesIndexCountIndexTypeIndexBufferIndexBufferOffset, arginfo_class_MTLRenderCommandEncoder_drawIndexedPrimitivesIndexCountIndexTypeIndexBufferIndexBufferOffset, ZEND_ACC_PUBLIC)
+	ZEND_ME(MTLRenderCommandEncoder, drawIndexedPrimitivesIndexCountIndexTypeIndexBufferIndexBufferOffsetInstanceCount, arginfo_class_MTLRenderCommandEncoder_drawIndexedPrimitivesIndexCountIndexTypeIndexBufferIndexBufferOffsetInstanceCount, ZEND_ACC_PUBLIC)
 	ZEND_ME(MTLRenderCommandEncoder, endEncoding, arginfo_class_MTLRenderCommandEncoder_endEncoding, ZEND_ACC_PUBLIC)
 	ZEND_ME(MTLRenderCommandEncoder, pointer, arginfo_class_MTLRenderCommandEncoder_pointer, ZEND_ACC_PUBLIC)
 	ZEND_ME(MTLRenderCommandEncoder, fromPointer, arginfo_class_MTLRenderCommandEncoder_fromPointer, ZEND_ACC_PUBLIC|ZEND_ACC_STATIC)
@@ -520,6 +548,7 @@ static const zend_function_entry class_MTLBlitCommandEncoder_methods[] = {
 	ZEND_ME(MTLBlitCommandEncoder, copyFromTextureSourceSliceSourceLevelSourceOriginSourceSizeToTextureDestinationSliceDestinationLevelDestinationOrigin, arginfo_class_MTLBlitCommandEncoder_copyFromTextureSourceSliceSourceLevelSourceOriginSourceSizeToTextureDestinationSliceDestinationLevelDestinationOrigin, ZEND_ACC_PUBLIC)
 	ZEND_ME(MTLBlitCommandEncoder, copyFromTextureSourceSliceSourceLevelSourceOriginSourceSizeToBufferDestinationOffsetDestinationBytesPerRowDestinationBytesPerImage, arginfo_class_MTLBlitCommandEncoder_copyFromTextureSourceSliceSourceLevelSourceOriginSourceSizeToBufferDestinationOffsetDestinationBytesPerRowDestinationBytesPerImage, ZEND_ACC_PUBLIC)
 	ZEND_ME(MTLBlitCommandEncoder, copyFromBufferSourceOffsetSourceBytesPerRowSourceBytesPerImageSourceSizeToTextureDestinationSliceDestinationLevelDestinationOrigin, arginfo_class_MTLBlitCommandEncoder_copyFromBufferSourceOffsetSourceBytesPerRowSourceBytesPerImageSourceSizeToTextureDestinationSliceDestinationLevelDestinationOrigin, ZEND_ACC_PUBLIC)
+	ZEND_ME(MTLBlitCommandEncoder, copyFromBufferSourceOffsetToBufferDestinationOffsetSize, arginfo_class_MTLBlitCommandEncoder_copyFromBufferSourceOffsetToBufferDestinationOffsetSize, ZEND_ACC_PUBLIC)
 	ZEND_ME(MTLBlitCommandEncoder, synchronizeResource, arginfo_class_MTLBlitCommandEncoder_synchronizeResource, ZEND_ACC_PUBLIC)
 	ZEND_ME(MTLBlitCommandEncoder, endEncoding, arginfo_class_MTLBlitCommandEncoder_endEncoding, ZEND_ACC_PUBLIC)
 	ZEND_ME(MTLBlitCommandEncoder, pointer, arginfo_class_MTLBlitCommandEncoder_pointer, ZEND_ACC_PUBLIC)

@@ -79,6 +79,7 @@ function stencilState(MTLCompareFunction $compare, MTLStencilOperation $pass): M
 }
 
 /** macOS signal numbers a kept refusal's probe dies by. */
+const PROBE_SIGABRT = 6;
 const PROBE_SIGBUS = 10;
 const PROBE_SIGSEGV = 11;
 
