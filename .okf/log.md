@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-13
+
+* **No extension dependency**: `ZEND_MOD_REQUIRED("appkit")` and the MINIT lookups of ext-appkit's classes are gone; metal loads alone. An `NSException` is `MetalException` (the PHP `NSException` class is gone). An `NSError**` is `?array &$error` and `MTLCommandBuffer::error()` is `?array`, both `['domain', 'code', 'localizedDescription']`. `drawableSize()` / `setDrawableSize()` are `[width, height]`; any other array is a `ValueError`. `colorspace()` / `setColorspace()` are a `CGColorSpaceRef` address, `0` for none; a non-zero address of another CF type is a `TypeError`. `config.m4` links CoreFoundation and CoreGraphics for that check. ext-appkit (the layer tests' `CGColorSpace`, `CGPath` and window) and ext-posi (memory the texture tests read pixels into, replacing ext-fb) are `require-dev`; CI loads metal with no other extension. NTS and ZTS: 62 tests across 11 files, all pass but `LayerTest`'s on-screen present, which fails on both because this Mac session puts no window on screen (an ext-appkit window alone fails the same way). Probe build, ZTS: 16 probes pass. [errors](architecture/errors.md) [bindings](api/bindings.md)
+
 ## 2026-12-03
 
 * `MTLRenderCommandEncoder::setDepthStencilState` refuses `null` (site `metal-depth-stencil-null`): Apple's G13X render context reads through nil and the process dies (SIGSEGV), though the header and the stub take an optional state. Probe build: `tests/Probes/NullObjectTest.php` 1 passed; release build, zhp: `tests/GateTest.php` 1 passed. [errors](architecture/errors.md)

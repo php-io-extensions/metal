@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: 3515d2d551a3944e9bab39b5739f554ababbda94 */
+ * Stub hash: 045da7290ba219d59919f1dad77893c57056acbf */
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_CAMetalLayer___construct, 0, 0, 0)
 ZEND_END_ARG_INFO()
@@ -28,11 +28,11 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_CAMetalLayer_setFramebuffe
 	ZEND_ARG_TYPE_INFO(0, framebufferOnly, _IS_BOOL, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_CAMetalLayer_drawableSize, 0, 0, NSSize, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_CAMetalLayer_drawableSize, 0, 0, IS_ARRAY, 0)
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_CAMetalLayer_setDrawableSize, 0, 1, IS_VOID, 0)
-	ZEND_ARG_OBJ_INFO(0, drawableSize, NSSize, 0)
+	ZEND_ARG_TYPE_INFO(0, drawableSize, IS_ARRAY, 0)
 ZEND_END_ARG_INFO()
 
 #define arginfo_class_CAMetalLayer_displaySyncEnabled arginfo_class_CAMetalLayer_framebufferOnly
@@ -76,11 +76,10 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_CAMetalLayer_setWantsExten
 	ZEND_ARG_TYPE_INFO(0, wantsExtendedDynamicRangeContent, _IS_BOOL, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_CAMetalLayer_colorspace, 0, 0, CGColorSpace, 1)
-ZEND_END_ARG_INFO()
+#define arginfo_class_CAMetalLayer_colorspace arginfo_class_CAMetalLayer_maximumDrawableCount
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_CAMetalLayer_setColorspace, 0, 1, IS_VOID, 0)
-	ZEND_ARG_OBJ_INFO(0, colorspace, CGColorSpace, 1)
+	ZEND_ARG_TYPE_INFO(0, colorspace, IS_LONG, 0)
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_CAMetalLayer_EDRMetadata, 0, 0, CAEDRMetadata, 1)

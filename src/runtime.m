@@ -121,14 +121,10 @@ bool metal_probe_off(const char *id)
 }
 #endif
 
-static void metal_appkit_from_pointer(zval *rv, zend_class_entry *ce, uintptr_t address)
-{
-	zval arg;
-
-	ZVAL_LONG(&arg, (zend_long) address);
-	zend_call_method_with_1_params(NULL, ce, NULL, "frompointer", rv, &arg);
-}
-
+/*
+ * The NSError is copied into an array, not handed out by address: Metal's
+ * errors are autoreleased, so an address would outlive the object.
+ */
 void metal_nserror_new(zval *rv, NSError *error)
 {
 	if (error == nil) {
@@ -136,7 +132,10 @@ void metal_nserror_new(zval *rv, NSError *error)
 		return;
 	}
 
-	metal_appkit_from_pointer(rv, metal_ce_NSObject, (uintptr_t) error);
+	array_init_size(rv, 3);
+	add_assoc_string(rv, "domain", (char *) ([[error domain] UTF8String] ?: ""));
+	add_assoc_long(rv, "code", (zend_long) [error code]);
+	add_assoc_string(rv, "localizedDescription", (char *) ([[error localizedDescription] UTF8String] ?: ""));
 }
 
 void metal_nserror_out(zval *ref, NSError *error)
@@ -151,34 +150,42 @@ void metal_nserror_out(zval *ref, NSError *error)
 	ZEND_TRY_ASSIGN_REF_TMP(ref, &value);
 }
 
-void metal_cftype_new(zval *rv, CFTypeRef ref)
+void metal_cgsize_new(zval *rv, CGSize size)
 {
-	metal_appkit_from_pointer(rv, metal_ce_CFType, (uintptr_t) ref);
+	array_init_size(rv, 2);
+	add_next_index_double(rv, size.width);
+	add_next_index_double(rv, size.height);
 }
 
-CFTypeRef metal_cftype_from(zend_object *object)
+bool metal_cgsize_from(HashTable *array, uint32_t arg_num, CGSize *out)
 {
-	zval rv;
+	zval *width = zend_hash_index_find(array, 0);
+	zval *height = zend_hash_index_find(array, 1);
 
-	zend_call_method_with_0_params(object, object->ce, NULL, "pointer", &rv);
+	if (zend_hash_num_elements(array) != 2 || width == NULL || height == NULL
+		|| (Z_TYPE_P(width) != IS_LONG && Z_TYPE_P(width) != IS_DOUBLE)
+		|| (Z_TYPE_P(height) != IS_LONG && Z_TYPE_P(height) != IS_DOUBLE)) {
+		zend_argument_value_error(arg_num, "must be [width, height]");
+		return false;
+	}
 
-	return (CFTypeRef) (uintptr_t) (Z_TYPE(rv) == IS_LONG ? Z_LVAL(rv) : 0);
+	*out = CGSizeMake(zval_get_double(width), zval_get_double(height));
+	return true;
 }
 
-void metal_nssize_new(zval *rv, CGSize size)
+/* Only an address a CF API answered is trusted; the type is checked so a CGColor is not read as a CGColorSpace. */
+bool metal_cf_from_address(zend_long address, CFTypeID type_id, uint32_t arg_num, CFTypeRef *out)
 {
-	object_init_ex(rv, metal_ce_NSSize);
-	zend_update_property_double(metal_ce_NSSize, Z_OBJ_P(rv), "width", sizeof("width") - 1, size.width);
-	zend_update_property_double(metal_ce_NSSize, Z_OBJ_P(rv), "height", sizeof("height") - 1, size.height);
-}
+	CFTypeRef ref = (CFTypeRef) (uintptr_t) address;
 
-CGSize metal_nssize_from(zend_object *object)
-{
-	zval width_rv, height_rv;
-	zval *width = zend_read_property(object->ce, object, "width", sizeof("width") - 1, 0, &width_rv);
-	zval *height = zend_read_property(object->ce, object, "height", sizeof("height") - 1, 0, &height_rv);
+	if (ref != NULL && CFGetTypeID(ref) != type_id) {
+		zend_argument_type_error(arg_num, "must be the address of a %s, or 0",
+			[(NSString *) [(id) CFCopyTypeIDDescription(type_id) autorelease] UTF8String]);
+		return false;
+	}
 
-	return CGSizeMake(zval_get_double(width), zval_get_double(height));
+	*out = ref;
+	return true;
 }
 
 void metal_throw_nsexception(NSException *exception)
@@ -187,7 +194,7 @@ void metal_throw_nsexception(NSException *exception)
 		return;
 	}
 
-	zend_throw_exception_ex(metal_ce_NSException, 0, "%s: %s",
+	zend_throw_exception_ex(metal_ce_MetalException, 0, "%s: %s",
 		[[exception name] UTF8String] ?: "NSException",
 		[[exception reason] UTF8String] ?: "(no reason)");
 }

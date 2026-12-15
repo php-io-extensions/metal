@@ -13,8 +13,9 @@ it('returns null and hands back the compiler\'s NSError for MSL that does not co
     $library = device()->newLibraryWithSourceOptionsError('vertex float4 broken(', null, $error);
 
     expect($library)->toBeNull()
-        ->and($error)->toBeInstanceOf(NSError::class)
-        ->and($error->localizedDescription())->toContain('error');
+        ->and($error['domain'])->toBe('MTLLibraryErrorDomain')
+        ->and($error['code'])->toBeInt()
+        ->and($error['localizedDescription'])->toContain('error');
 });
 
 it('builds multisampled pipelines with a stencil attachment, colour on and off', function (): void {
@@ -28,7 +29,7 @@ it('passes on the NSException Metal raises for a descriptor without a vertex fun
     $descriptor->colorAttachments()->objectAtIndexedSubscript(0)->setPixelFormat(MTLPixelFormat::RGBA8_UNORM);
 
     device()->newRenderPipelineStateWithDescriptorError($descriptor, $error);
-})->throws(NSException::class, 'vertexFunction');
+})->throws(MetalException::class, 'vertexFunction');
 
 it('keeps a descriptor\'s sub-object alive after the descriptor goes', function (): void {
     $descriptor = MTLRenderPipelineDescriptor::new();

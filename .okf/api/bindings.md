@@ -22,7 +22,7 @@ Every class below is `final`. Handles have a private constructor, `pointer()`, a
 
 # Values and enums
 
-`MTLOrigin`, `MTLSize`, `MTLRegion`, `MTLClearColor`, `MTLViewport`, `MTLScissorRect`. A `CGSize` is ext-appkit's `NSSize`.
+`MTLOrigin`, `MTLSize`, `MTLRegion`, `MTLClearColor`, `MTLViewport`, `MTLScissorRect`. A `CGSize` is `[width, height]`. A `CGColorSpaceRef` is its int address, `0` for none. An `NSError` is `['domain', 'code', 'localizedDescription']`. No other extension's class appears in the API.
 
 Enums: `MTLPixelFormat`, `MTLLoadAction`, `MTLStoreAction`, `MTLPrimitiveType`, `MTLIndexType`, `MTLTextureUsage`, `MTLStorageMode`, `MTLResourceOptions`, `MTLTextureType`, `MTLVertexFormat`, `MTLVertexStepFunction`, `MTLBlendFactor`, `MTLBlendOperation`, `MTLColorWriteMask`, `MTLSamplerMinMagFilter`, `MTLSamplerAddressMode`, `MTLCompareFunction`, `MTLStencilOperation`, `MTLCullMode`, `MTLWinding`, `MTLCommandBufferStatus`.
 
@@ -52,6 +52,6 @@ The render encoder binds textures and samplers to both stages by index: `setVert
 
 `CAMetalLayer`, `CAMetalDrawable`. `MTLCommandBuffer::presentDrawable`. `nextDrawable()` may return null when the layer is not on screen; slice 8 drives it from an AppKit view.
 
-Staged-window presentation: `CAMetalLayer` `allowsNextDrawableTimeout` (false: `nextDrawable` answers null at once), `presentsWithTransaction`, `wantsExtendedDynamicRangeContent`, `colorspace` / `setColorspace` (ext-appkit's `?CGColorSpace`), `EDRMetadata` (+set); `CAEDRMetadata::HDR10MetadataWithMinLuminanceMaxLuminanceOpticalOutputScale()`, `HLGMetadata()`; `CAMetalDrawable` `presentedTime`, `drawableID`; `MTLCommandBuffer` `presentDrawableAfterMinimumDuration`, `presentDrawableAtTime`. Measured: `presentedTime` arrives through the application's event cycle (a bare run loop does not deliver it); a fresh layer's first drawable, and one presented after the layer idled about a second, is never shown (`presentedTime` stays 0); the next frame is.
+Staged-window presentation: `CAMetalLayer` `allowsNextDrawableTimeout` (false: `nextDrawable` answers null at once), `presentsWithTransaction`, `wantsExtendedDynamicRangeContent`, `colorspace` / `setColorspace` (a `CGColorSpaceRef` address, `0` for none, checked by CF type ID; the getter does not retain, so its address is good while the layer keeps that colour space), `EDRMetadata` (+set); `CAEDRMetadata::HDR10MetadataWithMinLuminanceMaxLuminanceOpticalOutputScale()`, `HLGMetadata()`; `CAMetalDrawable` `presentedTime`, `drawableID`; `MTLCommandBuffer` `presentDrawableAfterMinimumDuration`, `presentDrawableAtTime`. Measured: `presentedTime` arrives through the application's event cycle (a bare run loop does not deliver it); a fresh layer's first drawable, and one presented after the layer idled about a second, is never shown (`presentedTime` stays 0); the next frame is.
 
 [^stubs]: PHP stubs

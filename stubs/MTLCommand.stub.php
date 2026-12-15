@@ -42,8 +42,8 @@ final class MTLCommandBuffer
 
     public function status(): MTLCommandBufferStatus {}
 
-    /** The command buffer's NSError (ext-appkit's), or null. */
-    public function error(): ?NSError {}
+    /** The command buffer's NSError, as ['domain', 'code', 'localizedDescription'], or null. */
+    public function error(): ?array {}
 
     public function pointer(): int {}
 

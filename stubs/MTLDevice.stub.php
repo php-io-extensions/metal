@@ -28,10 +28,10 @@ final class MTLDevice
 
     public function supportsTextureSampleCount(int $sampleCount): bool {}
 
-    /** $error receives the NSError (ext-appkit's) Metal reports: the compiler log, also with a library when it only warns. */
-    public function newLibraryWithSourceOptionsError(string $source, ?MTLCompileOptions $options, ?NSError &$error = null): ?MTLLibrary {}
+    /** $error receives the NSError Metal reports, as ['domain', 'code', 'localizedDescription'], or null: the compiler log, also with a library when it only warns. */
+    public function newLibraryWithSourceOptionsError(string $source, ?MTLCompileOptions $options, ?array &$error = null): ?MTLLibrary {}
 
-    public function newRenderPipelineStateWithDescriptorError(MTLRenderPipelineDescriptor $descriptor, ?NSError &$error = null): ?MTLRenderPipelineState {}
+    public function newRenderPipelineStateWithDescriptorError(MTLRenderPipelineDescriptor $descriptor, ?array &$error = null): ?MTLRenderPipelineState {}
 
     public function newDepthStencilStateWithDescriptor(MTLDepthStencilDescriptor $descriptor): ?MTLDepthStencilState {}
 

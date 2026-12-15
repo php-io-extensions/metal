@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: db88a4c57abcaeeab43695ddb34ed986abc35133 */
+ * Stub hash: 2a3cf6934379c455aa1ee0caa1a9fab3083fe9b8 */
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_MTLCommandQueue___construct, 0, 0, 0)
 ZEND_END_ARG_INFO()
@@ -45,7 +45,7 @@ ZEND_END_ARG_INFO()
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_MTLCommandBuffer_status, 0, 0, MTLCommandBufferStatus, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_MTLCommandBuffer_error, 0, 0, NSError, 1)
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_MTLCommandBuffer_error, 0, 0, IS_ARRAY, 1)
 ZEND_END_ARG_INFO()
 
 #define arginfo_class_MTLCommandBuffer_pointer arginfo_class_MTLCommandQueue_pointer

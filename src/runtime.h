@@ -2,8 +2,9 @@
  * The glue every binding shares: one PHP object per native object, retained
  * while PHP holds it. Metal's concrete classes are private, so a box uses the
  * binding's declared PHP class rather than the Objective-C class chain.
- * An NSException becomes the PHP NSException. NSError, NSSize and CGColorSpace
- * are ext-appkit's classes, found at MINIT.
+ * An NSException becomes MetalException. No other extension's class is used:
+ * a CGSize crosses as [width, height], a CGColorSpaceRef as its address and an
+ * NSError as ['domain', 'code', 'localizedDescription'].
  */
 
 #ifndef METAL_RUNTIME_H
@@ -43,12 +44,7 @@ static zend_always_inline metal_object *metal_object_from(zend_object *obj)
 
 #define METAL_ID(zobj) (metal_object_from(zobj)->ptr)
 
-extern zend_class_entry *metal_ce_NSException;
-/* ext-appkit's classes (ZEND_MOD_REQUIRED("appkit")). */
-extern zend_class_entry *metal_ce_NSObject;
-extern zend_class_entry *metal_ce_NSSize;
-extern zend_class_entry *metal_ce_CFType;
-extern zend_class_entry *metal_ce_CGColorSpace;
+extern zend_class_entry *metal_ce_MetalException;
 extern zend_class_entry *metal_ce_MTLDevice;
 extern zend_class_entry *metal_ce_MTLOrigin;
 extern zend_class_entry *metal_ce_MTLSize;
@@ -117,12 +113,14 @@ void metal_box_owned(zval *rv, id obj, zend_class_entry *ce);
 void metal_object_setup(zend_class_entry *ce);
 void metal_throw_nsexception(NSException *exception);
 
-/* ext-appkit's objects, through their own fromPointer() / pointer(). */
+/* An NSError as ['domain', 'code', 'localizedDescription']; nil → null. */
 void metal_nserror_new(zval *rv, NSError *error);
-void metal_cftype_new(zval *rv, CFTypeRef ref);
-CFTypeRef metal_cftype_from(zend_object *object);
-void metal_nssize_new(zval *rv, CGSize size);
-CGSize metal_nssize_from(zend_object *object);
+/* A CGSize as [width, height]. */
+void metal_cgsize_new(zval *rv, CGSize size);
+/* [width, height] → CGSize; anything else is a ValueError naming arg_num (false). */
+bool metal_cgsize_from(HashTable *array, uint32_t arg_num, CGSize *out);
+/* An address checked to hold a CF object of type_id; 0 → NULL. A mismatch is a TypeError naming arg_num (false). */
+bool metal_cf_from_address(zend_long address, CFTypeID type_id, uint32_t arg_num, CFTypeRef *out);
 /* Writes the NSError an NSError** received into the by-reference PHP parameter, when one was given. */
 void metal_nserror_out(zval *ref, NSError *error);
 /* Copies a zend enum case's backing value, or the int given for an Enum|int parameter. */

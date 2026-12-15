@@ -13,7 +13,7 @@ okf_version: "0.2"
 # Architecture
 
 * [Object model](architecture/object-model.md) — Boxing by the declared type, one identity table per thread, retain rules, `fromPointer()`.
-* [Errors](architecture/errors.md) — `NSError` by reference, the PHP `NSException`, the kept refusals.
+* [Errors](architecture/errors.md) — `NSError` by reference as an array, `MetalException`, the kept refusals.
 
 # Runbooks
 

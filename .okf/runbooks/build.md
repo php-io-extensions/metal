@@ -19,7 +19,7 @@ sources:
 
 `bash install-macos.sh` builds in a temp copy (the checkout stays clean) for Homebrew php@8.4 (NTS, `php84`) and php@8.4-zts (`zhp`). It installs `metal.so` into each `extension_dir`, ad-hoc signs it, and writes `30-metal.ini`. Other PHPs: pass the binaries as arguments.[^installer]
 
-`config.m4` writes each `.m` rule itself (`-x objective-c -fno-objc-arc -fobjc-exceptions`) because `PHP_ADD_SOURCES` only knows `.c`/`.s`/`.S`/`.cpp`. It links Foundation, Metal, QuartzCore, and objc.[^config]
+`config.m4` writes each `.m` rule itself (`-x objective-c -fno-objc-arc -fobjc-exceptions`) because `PHP_ADD_SOURCES` only knows `.c`/`.s`/`.S`/`.cpp`. It links Foundation, CoreFoundation, CoreGraphics (a `CGColorSpaceRef` address is checked by CF type ID), Metal, QuartzCore, and objc, and no other PHP extension.[^config]
 
 ```bash
 php84 --ri metal && zhp --ri metal

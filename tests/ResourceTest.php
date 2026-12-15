@@ -21,17 +21,23 @@ it('writes bytes into a texture and reads them back', function (): void {
 });
 
 it('writes from an address and reads into one', function (): void {
-    $source = new FbBuffer(new FbFormat(FB_LAYOUT_RGBA8888, channelOrder: FB_CHANNELS_RGBA), 4, 2);
-    $source->fill(0xAABBCCDD);
-    $target = new FbBuffer(new FbFormat(FB_LAYOUT_RGBA8888, channelOrder: FB_CHANNELS_RGBA), 4, 2);
+    $bytes = str_repeat(pack('N', 0xAABBCCDD), 8);
+    $source = posi_mem_alloc(32);
+    $target = posi_mem_alloc(32);
     $texture = sharedTexture();
     $region = new MTLRegion(new MTLOrigin(0, 0, 0), new MTLSize(4, 2, 1));
 
-    $texture->replaceRegionMipmapLevelWithBytesBytesPerRow($region, 0, $source->pointer(), 16);
+    try {
+        posi_mem_write($source, $bytes);
+        $texture->replaceRegionMipmapLevelWithBytesBytesPerRow($region, 0, $source, 16);
 
-    $texture->getBytesBytesPerRowFromRegionMipmapLevel($target->pointer(), 16, $region, 0);
+        $texture->getBytesBytesPerRowFromRegionMipmapLevel($target, 16, $region, 0);
 
-    expect($target->bytes())->toBe($source->bytes());
+        expect(posi_mem_read($target, 32))->toBe($bytes);
+    } finally {
+        posi_mem_free($source);
+        posi_mem_free($target);
+    }
 });
 
 it('refuses bytes that do not hold the region, and a null address', function (Closure $call, string $message): void {

@@ -99,20 +99,25 @@ ZEND_METHOD(CAMetalLayer, drawableSize)
 	ZEND_PARSE_PARAMETERS_NONE();
 
 	METAL_BEGIN
-		metal_nssize_new(return_value, [THIS_LAYER drawableSize]);
+		metal_cgsize_new(return_value, [THIS_LAYER drawableSize]);
 	METAL_END
 }
 
 ZEND_METHOD(CAMetalLayer, setDrawableSize)
 {
-	zend_object *size;
+	HashTable *size;
+	CGSize drawable;
 
 	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_OBJ_OF_CLASS(size, metal_ce_NSSize)
+		Z_PARAM_ARRAY_HT(size)
 	ZEND_PARSE_PARAMETERS_END();
 
+	if (!metal_cgsize_from(size, 1, &drawable)) {
+		RETURN_THROWS();
+	}
+
 	METAL_BEGIN
-		[THIS_LAYER setDrawableSize:metal_nssize_from(size)];
+		[THIS_LAYER setDrawableSize:drawable];
 	METAL_END
 }
 
@@ -253,20 +258,25 @@ ZEND_METHOD(CAMetalLayer, colorspace)
 	ZEND_PARSE_PARAMETERS_NONE();
 
 	METAL_BEGIN
-		metal_cftype_new(return_value, [THIS_LAYER colorspace]);
+		RETVAL_LONG((zend_long) (uintptr_t) [THIS_LAYER colorspace]);
 	METAL_END
 }
 
 ZEND_METHOD(CAMetalLayer, setColorspace)
 {
-	zend_object *space = NULL;
+	zend_long address;
+	CFTypeRef space;
 
 	ZEND_PARSE_PARAMETERS_START(1, 1)
-		Z_PARAM_OBJ_OF_CLASS_OR_NULL(space, metal_ce_CGColorSpace)
+		Z_PARAM_LONG(address)
 	ZEND_PARSE_PARAMETERS_END();
 
+	if (!metal_cf_from_address(address, CGColorSpaceGetTypeID(), 1, &space)) {
+		RETURN_THROWS();
+	}
+
 	METAL_BEGIN
-		[THIS_LAYER setColorspace:space != NULL ? (CGColorSpaceRef) metal_cftype_from(space) : NULL];
+		[THIS_LAYER setColorspace:(CGColorSpaceRef) space];
 	METAL_END
 }
 

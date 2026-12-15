@@ -5,7 +5,7 @@
 
 1:1 PHP bindings of Metal, `CAMetalLayer` and `CAEDRMetadata`, as classes named after their native counterparts. Version 0.11.2. macOS only.
 
-A handle is one PHP object per native object, retained while PHP holds it. Requires ext-appkit: an `NSError`, a `CGSize` and a `CGColorSpaceRef` are ext-appkit's `NSError`, `NSSize` and `CGColorSpace`. An `NSException` becomes the PHP `NSException`.
+A handle is one PHP object per native object, retained while PHP holds it. It depends on no other extension: a `CGSize` is `[width, height]`, a `CGColorSpaceRef` is its address, and an `NSError` is `['domain', 'code', 'localizedDescription']`. An `NSException` becomes `MetalException`.
 
 ## Requirements
 
@@ -34,7 +34,9 @@ That builds into Homebrew `php@8.4` and `php@8.4-zts`, ad-hoc signs the `.so`, a
 - Flag parameters take `Enum|int`. Enum cases are the C constant without its type prefix, in upper snake case: `MTLPixelFormatRGBA8Unorm` is `MTLPixelFormat::RGBA8_UNORM`.
 - A descriptor's `[[X alloc] init]` is `X::new()`. A class factory keeps the selector name (`MTLVertexDescriptor::vertexDescriptor()`, `CAMetalLayer::layer()`). Properties are `name()` / `setName()`; a renamed getter keeps its name (`isBlendingEnabled()`).
 - `pointer(): int` and `static fromPointer(int $pointer): ?static` hand an object to another extension. The address is trusted to hold the called class's object. `0` is `null`.
-- An `NSError**` is a by-reference `?NSError &$error` in native position. A nil result is `null`.
+- An `NSError**` is a by-reference `?array &$error` in native position, filled with `['domain', 'code', 'localizedDescription']`, or `null` when Metal reports none. `MTLCommandBuffer::error()` returns the same array, or `null`.
+- A `CGSize` is `[width, height]`; any other array throws `ValueError`.
+- A `CGColorSpaceRef` is its address, `0` for none, as another extension's `pointer()` gives it (ext-appkit's `CGColorSpace::pointer()`). An address holding another CF type throws `TypeError`; any other address is trusted. `colorspace()` does not retain: its address is good while the layer keeps that colour space.
 - A `string|int` byte argument is a PHP string or an address. `0` is refused. Any other address is trusted. A string shorter than the call's byte count throws `ValueError`. Other integers reach Metal as they are; see `.okf/architecture/errors.md` for the refusals a probe keeps.
 
 ## Coverage
@@ -74,11 +76,11 @@ $commands->renderCommandEncoderWithDescriptor($pass)->endEncoding();
 $commands->commit();
 $commands->waitUntilCompleted();
 
-$pixel = new FbBuffer(new FbFormat(FB_LAYOUT_RGBA8888, channelOrder: FB_CHANNELS_RGBA), 1, 1); // ext-fb
+$pixel = MTLCreateSystemDefaultDevice()->newBufferWithLengthOptions(4, MTLResourceOptions::STORAGE_MODE_SHARED);
 $texture->getBytesBytesPerRowFromRegionMipmapLevel(
-    $pixel->pointer(), 4, new MTLRegion(new MTLOrigin(1, 1, 0), new MTLSize(1, 1, 1)), 0
+    $pixel->contents(), 4, new MTLRegion(new MTLOrigin(1, 1, 0), new MTLSize(1, 1, 1)), 0
 );
-// $pixel->bytes() is "\x00\xff\x00\xff"
+// the 4 bytes at $pixel->contents() are 00 ff 00 ff
 ```
 
 ## Testing
@@ -89,4 +91,4 @@ php84 -d memory_limit=128M vendor/bin/pest
 zhp -d memory_limit=128M vendor/bin/pest
 ```
 
-`php84` is Homebrew `php@8.4`. `zhp` is `php@8.4-zts`. Both must be green.
+`php84` is Homebrew `php@8.4`. `zhp` is `php@8.4-zts`. Both must be green. The suite also loads two extensions the package does not use: ext-posi, for the memory the texture tests read pixels into, and ext-appkit, for the `CGColorSpace` and window the layer tests join to a layer by address.

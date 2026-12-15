@@ -20,13 +20,18 @@ function sharedTexture(int $width = 4, int $height = 2): MTLTexture
     return device()->newTextureWithDescriptor($descriptor);
 }
 
-/** The region's pixels, read through getBytes into an ext-fb buffer of $bytesPerRow × the region's height. */
+/** The region's pixels, read through getBytes into $bytesPerRow × the region's height bytes ext-posi holds, then that memory freed. */
 function textureBytes(MTLTexture $texture, int $bytesPerRow, MTLRegion $region, int $level): string
 {
-    $buffer = new FbBuffer(new FbFormat(FB_LAYOUT_RGBA8888, channelOrder: FB_CHANNELS_RGBA), intdiv($bytesPerRow, 4), $region->size->height);
-    $texture->getBytesBytesPerRowFromRegionMipmapLevel($buffer->pointer(), $bytesPerRow, $region, $level);
+    $size = $bytesPerRow * $region->size->height;
+    $address = posi_mem_alloc($size);
+    try {
+        $texture->getBytesBytesPerRowFromRegionMipmapLevel($address, $bytesPerRow, $region, $level);
 
-    return $buffer->bytes();
+        return posi_mem_read($address, $size);
+    } finally {
+        posi_mem_free($address);
+    }
 }
 
 /** One vertex function placing float2 points from buffer 0, one fragment function filling with the float4 in buffer 0. */
@@ -133,7 +138,7 @@ function metalProbe(string $code, ?string $siteOff, bool $gmalloc = false): arra
         $env['USE_ZEND_ALLOC'] = '0';
     }
 
-    $command = [PHP_BINARY, '-n', '-d', 'memory_limit=128M', '-d', 'extension='.ini_get('extension_dir').'/appkit.so', '-d', 'extension='.ini_get('extension_dir').'/metal.so', $file];
+    $command = [PHP_BINARY, '-n', '-d', 'memory_limit=128M', '-d', 'extension='.ini_get('extension_dir').'/metal.so', $file];
     $process = proc_open($command, [0 => ['file', '/dev/null', 'r'], 1 => ['pipe', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes, null, $env);
     $stdout = (string) stream_get_contents($pipes[1]);
     fclose($pipes[1]);

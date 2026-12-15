@@ -16,12 +16,15 @@
         }
     ],
     "require": {
-        "php": ">=8.4",
-        "ext-appkit": "^0.11.0"
+        "php": ">=8.4"
     },
     "require-dev": {
         "pestphp/pest": "^4.0",
-        "ext-fb": "*"
+        "ext-appkit": "^0.11.0",
+        "ext-posi": "*"
+    },
+    "suggest": {
+        "ext-posi": "Only for the test suite: the texture tests read and write pixels through memory it allocates. The package itself does not use it."
     },
     "config": {
         "allow-plugins": {

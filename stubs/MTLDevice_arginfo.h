@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: 15e2d8cb5c8a0eb38cf6c916fe91deeb530067a3 */
+ * Stub hash: 09321eb4412df7e3300a960fb12ecee3b74304ee */
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_MTLDevice___construct, 0, 0, 0)
 ZEND_END_ARG_INFO()
@@ -40,12 +40,12 @@ ZEND_END_ARG_INFO()
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_MTLDevice_newLibraryWithSourceOptionsError, 0, 2, MTLLibrary, 1)
 	ZEND_ARG_TYPE_INFO(0, source, IS_STRING, 0)
 	ZEND_ARG_OBJ_INFO(0, options, MTLCompileOptions, 1)
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(1, error, NSError, 1, "null")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(1, error, IS_ARRAY, 1, "null")
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_MTLDevice_newRenderPipelineStateWithDescriptorError, 0, 1, MTLRenderPipelineState, 1)
 	ZEND_ARG_OBJ_INFO(0, descriptor, MTLRenderPipelineDescriptor, 0)
-	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(1, error, NSError, 1, "null")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(1, error, IS_ARRAY, 1, "null")
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_MTLDevice_newDepthStencilStateWithDescriptor, 0, 1, MTLDepthStencilState, 1)

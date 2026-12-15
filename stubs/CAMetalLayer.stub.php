@@ -23,10 +23,11 @@ final class CAMetalLayer
 
     public function setFramebufferOnly(bool $framebufferOnly): void {}
 
-    /** A CGSize, as ext-appkit's NSSize. */
-    public function drawableSize(): NSSize {}
+    /** A CGSize, as [width, height]. */
+    public function drawableSize(): array {}
 
-    public function setDrawableSize(NSSize $drawableSize): void {}
+    /** $drawableSize is [width, height]. */
+    public function setDrawableSize(array $drawableSize): void {}
 
     public function displaySyncEnabled(): bool {}
 
@@ -55,10 +56,11 @@ final class CAMetalLayer
 
     public function setWantsExtendedDynamicRangeContent(bool $wantsExtendedDynamicRangeContent): void {}
 
-    /** ext-appkit's CGColorSpace, or null. */
-    public function colorspace(): ?CGColorSpace {}
+    /** The CGColorSpaceRef's address, or 0 for none. */
+    public function colorspace(): int {}
 
-    public function setColorspace(?CGColorSpace $colorspace): void {}
+    /** A CGColorSpaceRef's address, or 0 for none. An address of any other CF type is refused. */
+    public function setColorspace(int $colorspace): void {}
 
     public function EDRMetadata(): ?CAEDRMetadata {}
 

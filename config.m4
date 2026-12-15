@@ -56,7 +56,8 @@ EOF
   done
 
   dnl Shared, the frameworks go to the .so; compiled in, to PHP's own link line.
-  METAL_FRAMEWORKS="Foundation Metal QuartzCore"
+  dnl CoreFoundation and CoreGraphics: a CGColorSpaceRef is checked by CF type ID.
+  METAL_FRAMEWORKS="Foundation CoreFoundation CoreGraphics Metal QuartzCore"
   if test "$ext_shared" = "yes"; then
     for metal_framework in $METAL_FRAMEWORKS; do
       METAL_SHARED_LIBADD="$METAL_SHARED_LIBADD -framework $metal_framework"

@@ -2,10 +2,10 @@
   "symbols": {},
   "glue": {
     "*": {"methods": ["pointer", "fromPointer"], "forwards": "address hand-off on every handle class"},
-    "NSException": {"methods": []}
+    "MetalException": {"methods": []}
   },
   "helpers": {
-    "marshal": ["metal_resolve_bytes", "metal_shader_bytes", "metal_region_span", "metal_size_from", "metal_nssize_new", "metal_cftype_from", "metal_nserror_new"],
+    "marshal": ["metal_resolve_bytes", "metal_shader_bytes", "metal_region_span", "metal_size_from", "metal_cgsize_new", "metal_cgsize_from", "metal_cf_from_address", "metal_nserror_new"],
     "translate": ["metal_throw_nsexception"]
   },
   "sites": {
@@ -22,5 +22,5 @@
     "metal-buffer-copy-range": {"kind": "refusal", "outcome": 1, "probe": "tests/Probes/BufferCopyRangeTest.php"},
     "metal-depth-stencil-null": {"kind": "refusal", "outcome": 1, "probe": "tests/Probes/NullObjectTest.php"}
   },
-  "typemap": {}
+  "typemap": {"CGSize": ["array"], "CGColorSpaceRef": ["int"], "NSError": ["array"]}
 }
