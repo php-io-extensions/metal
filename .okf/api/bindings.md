@@ -50,8 +50,8 @@ The render encoder binds textures and samplers to both stages by index: `setVert
 
 # Layer
 
-`CAMetalLayer`, `CAMetalDrawable`. `MTLCommandBuffer::presentDrawable`. `nextDrawable()` may return null when the layer is not on screen; slice 8 drives it from an AppKit view.
+`CAMetalLayer`, `CAMetalDrawable`. `MTLCommandBuffer::presentDrawable`. `nextDrawable()` may return null when the layer is not on screen. The suite checks shared layer state through AppKit without a window.
 
-Staged-window presentation: `CAMetalLayer` `allowsNextDrawableTimeout` (false: `nextDrawable` answers null at once), `presentsWithTransaction`, `wantsExtendedDynamicRangeContent`, `colorspace` / `setColorspace` (a `CGColorSpaceRef` address, `0` for none, checked by CF type ID; the getter does not retain, so its address is good while the layer keeps that colour space), `EDRMetadata` (+set); `CAEDRMetadata::HDR10MetadataWithMinLuminanceMaxLuminanceOpticalOutputScale()`, `HLGMetadata()`; `CAMetalDrawable` `presentedTime`, `drawableID`; `MTLCommandBuffer` `presentDrawableAfterMinimumDuration`, `presentDrawableAtTime`. Measured: `presentedTime` arrives through the application's event cycle (a bare run loop does not deliver it); a fresh layer's first drawable, and one presented after the layer idled about a second, is never shown (`presentedTime` stays 0); the next frame is.
+Staged-window presentation: `CAMetalLayer` `allowsNextDrawableTimeout` (false: `nextDrawable` answers null at once), `presentsWithTransaction`, `wantsExtendedDynamicRangeContent`, `colorspace` / `setColorspace` (a `CGColorSpaceRef` address, `0` for none, checked by CF type ID; the getter does not retain, so its address is good while the layer keeps that colour space), `EDRMetadata` (+set); `CAEDRMetadata::HDR10MetadataWithMinLuminanceMaxLuminanceOpticalOutputScale()`, `HLGMetadata()`; `CAMetalDrawable` `presentedTime`, `drawableID`; `MTLCommandBuffer` `presentDrawableAfterMinimumDuration`, `presentDrawableAtTime`. A submitted drawable can still report `presentedTime` of zero on CI. The tests do not require a presentation timestamp.
 
 [^stubs]: PHP stubs

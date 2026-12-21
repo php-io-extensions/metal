@@ -29,7 +29,7 @@ zhp -d memory_limit=128M vendor/bin/pest
 rm -rf vendor composer.lock .phpunit.cache
 ```
 
-Both Pest 5 suites must exit 0. Load ext-posi and ext-appkit on a Mac with a GPU and a desktop session to exercise pixel readback and window presentation. Both extensions are required for testing. The tap installs matching bottles from `require-dev` for each PHP. Only tests needing a Metal device skip when none is available, alongside the separate probe suite in release builds.
+Both Pest 5 suites must exit 0. Load ext-posi for GPU pixel readback and ext-appkit for offscreen layer and color space tests. Both extensions are required for testing. The tap installs matching bottles from `require-dev` for each PHP. Tests needing a Metal device skip when none is available. The default suite excludes crash probes. Run `vendor/bin/pest tests/Probes` explicitly on a separate probe build.
 
 Pushing a `v*` tag dispatches a build to `php-io-extensions/homebrew-tap` using `BREW_DISPATCH_TOKEN`. The tap builds and tests Sequoia and Tahoe bottles for PHP 8.4, 8.5 and 8.6, both NTS and ZTS.
 

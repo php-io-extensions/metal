@@ -2,6 +2,8 @@
 
 ## 2026-12-20
 
+* Layer integration now verifies shared state through AppKit and Metal offscreen. The suite no longer waits for window visibility or presentation timestamps. Crash probes run only when selected explicitly.
+
 * The render test checks all 64 pixels and allows partial coverage along the diagonal for different 4× sample positions. Pipeline tests check the error domain, description and exception type without depending on English messages.
 
 * Metal 0.12.0 uses standard `offsetof` for PHP 8.6 and checks the widths of PHP integers, pointers and Metal sizes at compile time. A descriptor test round-trips a width above 32 bits.

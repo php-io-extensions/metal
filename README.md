@@ -98,4 +98,4 @@ php84 -d memory_limit=128M vendor/bin/pest
 zhp -d memory_limit=128M vendor/bin/pest
 ```
 
-`php84` is Homebrew `php@8.4`. `zhp` is `php@8.4-zts`. Pest 5 requires ext-appkit 0.12.x and ext-posi for the integration tests. Install both for each PHP before running Composer. The tap does this automatically from `require-dev`. Metal itself loads without either extension. On runners without a Metal device, GPU tests skip. The probe tests require a separate build with `--enable-metal-probes`.
+`php84` is Homebrew `php@8.4`. `zhp` is `php@8.4-zts`. Pest 5 requires ext-appkit 0.12.x and ext-posi for the integration tests. Install both for each PHP before running Composer. The tap does this automatically from `require-dev`. Metal itself loads without either extension. On runners without a Metal device, GPU tests skip. Layer integration runs offscreen without a window or presentation deadlines. The default suite excludes crash probes. Run those explicitly with `vendor/bin/pest tests/Probes` on a separate `--enable-metal-probes` build.

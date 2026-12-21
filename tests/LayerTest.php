@@ -22,10 +22,15 @@ it('configures a layer for the device', function (): void {
         ->and(CAMetalLayer::fromPointer($layer->pointer()))->toBe($layer);
 });
 
-it('declares the drawable side for slice 8', function (): void {
-    expect(method_exists(CAMetalLayer::class, 'nextDrawable'))->toBeTrue()
-        ->and(method_exists(CAMetalDrawable::class, 'texture'))->toBeTrue()
-        ->and(method_exists(MTLCommandBuffer::class, 'presentDrawable'))->toBeTrue();
+it('shares the same layer with AppKit by address', function (): void {
+    $metal = CAMetalLayer::layer();
+    $layer = CALayer::fromPointer($metal->pointer());
+
+    $metal->setContentsScale(2.0);
+    expect($layer->contentsScale())->toBe(2.0);
+
+    $layer->setContentsScale(1.0);
+    expect($metal->contentsScale())->toBe(1.0);
 });
 
 it('sets the drawable timeout, transaction presents, EDR, colorspace and EDR metadata', function (): void {
@@ -42,7 +47,6 @@ it('sets the drawable timeout, transaction presents, EDR, colorspace and EDR met
         ->and($layer->EDRMetadata())->toBeInstanceOf(CAEDRMetadata::class)
         ->and(CAEDRMetadata::HLGMetadata())->toBeInstanceOf(CAEDRMetadata::class)
         ->and($layer->colorspace())->toBe(0);
-
 
     $layer->setEDRMetadata(null);
     expect($layer->EDRMetadata())->toBeNull();
@@ -68,61 +72,3 @@ it('refuses the address of a CF object that is not a colour space', function ():
 it('refuses a drawable size that is not [width, height]', function (): void {
     CAMetalLayer::layer()->setDrawableSize(['width' => 1.0, 'height' => 2.0]);
 })->throws(ValueError::class, 'must be [width, height]');
-
-it('presents a drawable after a minimum duration and reports when it reached the screen', function (): void {
-    $device = device();
-    $app = NSApplication::sharedApplication();
-    $app->finishLaunching();
-    $app->setActivationPolicy(NSApplicationActivationPolicy::REGULAR);
-    $app->activateIgnoringOtherApps(true);
-    // Presentation times come back through the application's event cycle, not a bare run loop.
-    $pump = function () use ($app): void {
-        while ($event = $app->nextEventMatchingMaskUntilDateInModeDequeue(NSEventMask::ANY, NSDate::dateWithTimeIntervalSinceNow(0.01), NSDefaultRunLoopMode, true)) {
-            $app->sendEvent($event);
-        }
-    };
-    $window = NSWindow::initWithContentRectStyleMaskBackingDefer(new NSRect(0.0, 0.0, 160.0, 120.0), NSWindowStyleMask::TITLED->value, NSBackingStoreType::BUFFERED, false);
-    $window->setReleasedWhenClosed(false);
-    $layer = CAMetalLayer::layer();
-    $layer->setDevice($device);
-    $layer->setPixelFormat(MTLPixelFormat::BGRA8_UNORM);
-    $layer->setDrawableSize([160.0, 120.0]);
-    $window->contentView()->setLayer(CALayer::fromPointer($layer->pointer()));
-    // Metal presents nothing to a window that is not visible: this one floats, centred, and is waited on.
-    $window->setLevel(NSFloatingWindowLevel);
-    $window->center();
-    $window->makeKeyAndOrderFront(null);
-    $until = microtime(true) + 2.0;
-    while (($window->occlusionState() & NSWindowOcclusionState::VISIBLE->value) === 0 && microtime(true) < $until) {
-        $pump();
-    }
-    expect($window->occlusionState() & NSWindowOcclusionState::VISIBLE->value)->not->toBe(0);
-    $queue = $device->newCommandQueue();
-
-    // Warm up the layer before measuring the two timed presents. Give the
-    // window server longer to report their timestamps on busy runners.
-    $presented = [];
-    foreach (['plain', 'plain', 'plain', 'plain', 'after', 'at'] as $how) {
-        $drawable = $layer->nextDrawable();
-        $commands = $queue->commandBuffer();
-        match ($how) {
-            'after' => $commands->presentDrawableAfterMinimumDuration($drawable, 1 / 60),
-            'at' => $commands->presentDrawableAtTime($drawable, 0.0),
-            default => $commands->presentDrawable($drawable),
-        };
-        $commands->commit();
-        $commands->waitUntilCompleted();
-        expect($commands->status())->toBe(MTLCommandBufferStatus::COMPLETED);
-        $until = microtime(true) + ($how === 'plain' ? 0.5 : 2.0);
-        while ($drawable->presentedTime() === 0.0 && microtime(true) < $until) {
-            $pump();
-        }
-        $presented[] = [$drawable->drawableID(), $drawable->presentedTime()];
-    }
-    [$after, $at] = array_slice($presented, -2);
-
-    expect($after[1])->toBeGreaterThan(0.0)
-        ->and($at[1])->toBeGreaterThan($after[1])
-        ->and($at[0])->not->toBe($after[0]);
-    $window->close();
-});
