@@ -23,13 +23,17 @@ sources:
 
 ```bash
 php84 --ri metal && zhp --ri metal
-composer install
+php84 "$(command -v composer)" install
 php84 -d memory_limit=128M vendor/bin/pest
 zhp -d memory_limit=128M vendor/bin/pest
 rm -rf vendor composer.lock .phpunit.cache
 ```
 
-Both suites must exit 0. The gate test draws a stencil-then-cover triangle into a 4× target, resolves it, blits through a buffer, and reads the pixels back.
+Both Pest 5 suites must exit 0. Load ext-posi and ext-appkit on a Mac with a GPU and a desktop session to exercise pixel readback and window presentation. Both extensions are required for testing. The tap installs matching bottles from `require-dev` for each PHP. Only tests needing a Metal device skip when none is available, alongside the separate probe suite in release builds.
+
+Pushing a `v*` tag dispatches a build to `php-io-extensions/homebrew-tap` using `BREW_DISPATCH_TOKEN`. The tap builds and tests Sequoia and Tahoe bottles for PHP 8.4, 8.5 and 8.6, both NTS and ZTS.
+
+The gate test draws a stencil-then-cover triangle into a 4× target, resolves it, blits through a buffer, and reads the pixels back.
 
 [^installer]: install-macos.sh
 [^config]: config.m4

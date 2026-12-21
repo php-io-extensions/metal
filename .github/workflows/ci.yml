@@ -12,25 +12,33 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15]
-        php: ['8.4', '8.5']
+        os: [macos-15, macos-26]
+        php: ['8.4', '8.5', '8.6']
         ts: [nts, zts]
 
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: ${{ matrix.php }}
-          tools: none
+      - name: Install the tap's PHP and test dependencies
         env:
-          phpts: ${{ matrix.ts == 'zts' && 'ts' || 'nts' }}
+          SERIES: ${{ matrix.php }}
+          TS: ${{ matrix.ts }}
+        run: |
+          brew tap php-io-extensions/tap
+          brew tap shivammathur/php
+          brew trust --tap php-io-extensions/tap shivammathur/php
+          tap="$(brew --repository php-io-extensions/tap)"
+          formula="$(awk -v series="$SERIES" -v ts="$TS" '$1 == series { print (ts == "zts" ? $3 : $2) }' "$tap/php-series")"
+          brew install --skip-link "$formula"
+          bin="$(brew --prefix "$formula")/bin"
+          "$tap/extensions/test-dependencies.sh" "$bin/php"
+          echo "$bin" >> "$GITHUB_PATH"
+          command -v composer > /dev/null || brew install composer
 
       - name: Build
         run: |
           phpize
-          ./configure --enable-metal
+          ./configure --enable-metal --with-php-config="$(command -v php-config)"
           make -j"$(sysctl -n hw.ncpu)"
 
       # php -n reads no ini: metal loads alone, with no other extension.
@@ -38,3 +46,8 @@ jobs:
         run: |
           php -n -d extension="$PWD/modules/metal.so" -r 'exit(extension_loaded("metal") && ! extension_loaded("appkit") ? 0 : 1);'
           php -n -d extension="$PWD/modules/metal.so" --ri metal
+
+      - name: Test
+        run: |
+          php "$(command -v composer)" install --no-interaction --no-progress
+          php -d extension="$PWD/modules/metal.so" -d memory_limit=128M vendor/bin/pest --ci

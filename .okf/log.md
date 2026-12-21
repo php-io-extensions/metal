@@ -1,5 +1,16 @@
 # Log
 
+## 2026-12-20
+
+* The render test checks all 64 pixels and allows partial coverage along the diagonal for different 4× sample positions. Pipeline tests check the error domain, description and exception type without depending on English messages.
+
+* Metal 0.12.0 uses standard `offsetof` for PHP 8.6 and checks the widths of PHP integers, pointers and Metal sizes at compile time. A descriptor test round-trips a width above 32 bits.
+* Pest 5 requires AppKit 0.12.x and POSI. The tap installs their test bottles per PHP series and thread mode. CI covers Sequoia and Tahoe. Version tags dispatch the [Homebrew build](runbooks/build.md).
+
+## 2026-12-17
+
+* **Coverage list current**: SUPPORT.md and the README badge regenerated, 194 / 1738. The instanced draws, the vertex-stage texture and sampler setters and the buffer-to-buffer blit, bound since 2026-11-06, are now ticked. No binding changed.
+
 ## 2026-12-13
 
 * **No extension dependency**: `ZEND_MOD_REQUIRED("appkit")` and the MINIT lookups of ext-appkit's classes are gone; metal loads alone. An `NSException` is `MetalException` (the PHP `NSException` class is gone). An `NSError**` is `?array &$error` and `MTLCommandBuffer::error()` is `?array`, both `['domain', 'code', 'localizedDescription']`. `drawableSize()` / `setDrawableSize()` are `[width, height]`; any other array is a `ValueError`. `colorspace()` / `setColorspace()` are a `CGColorSpaceRef` address, `0` for none; a non-zero address of another CF type is a `TypeError`. `config.m4` links CoreFoundation and CoreGraphics for that check. ext-appkit (the layer tests' `CGColorSpace`, `CGPath` and window) and ext-posi (memory the texture tests read pixels into, replacing ext-fb) are `require-dev`; CI loads metal with no other extension. NTS and ZTS: 62 tests across 11 files, all pass but `LayerTest`'s on-screen present, which fails on both because this Mac session puts no window on screen (an ext-appkit window alone fails the same way). Probe build, ZTS: 16 probes pass. [errors](architecture/errors.md) [bindings](api/bindings.md)

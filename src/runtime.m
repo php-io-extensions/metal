@@ -36,7 +36,7 @@ void metal_object_setup(zend_class_entry *ce)
 
 	if (!handlers_ready) {
 		memcpy(&metal_handlers, zend_get_std_object_handlers(), sizeof(zend_object_handlers));
-		metal_handlers.offset = XtOffsetOf(metal_object, std);
+		metal_handlers.offset = offsetof(metal_object, std);
 		metal_handlers.free_obj = metal_free_object;
 		metal_handlers.clone_obj = NULL;
 		metal_handlers.compare = zend_objects_not_comparable;

@@ -6,9 +6,15 @@ if (! extension_loaded('metal')) {
     throw new RuntimeException('The metal extension is not loaded; run ./install-macos.sh');
 }
 
+foreach (['appkit', 'posi'] as $extension) {
+    if (! extension_loaded($extension)) {
+        throw new RuntimeException("The Metal test suite requires ext-{$extension}");
+    }
+}
+
 function device(): MTLDevice
 {
-    return MTLCreateSystemDefaultDevice() ?? throw new RuntimeException('This Mac has no Metal device');
+    return MTLCreateSystemDefaultDevice() ?? test()->markTestSkipped('This Mac has no Metal device');
 }
 
 function sharedTexture(int $width = 4, int $height = 2): MTLTexture

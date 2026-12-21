@@ -72,16 +72,18 @@ it('fills a triangle by stencil-then-cover into a 4x target, resolves, and reads
     $pixels = textureBytes($copy, 32, $whole, 0);
 
     expect($commands->status())->toBe(MTLCommandBufferStatus::COMPLETED)
-        ->and($pixels)->toBe(textureBytes($resolved, 32, $whole, 0))
-        // Texture row 0 is the top. (0,0) is the triangle's top-left vertex: on this
-        // M1 a 4x resolve covers 2 of 4 samples (800000ff). The pixel one row inside is solid.
-        ->and(pixelAt($pixels, 1, 6))->toBe('ff0000ff')
-        ->and(pixelAt($pixels, 0, 0))->toBe('800000ff')
-        ->and(pixelAt($pixels, 0, 1))->toBe('ff0000ff')
-        ->and(pixelAt($pixels, 6, 1))->toBe('000000ff')
-        ->and(pixelAt($pixels, 7, 7))->not->toBe('ff0000ff')
-        // The hypotenuse runs top-left to bottom-right, (i, i). The anti-diagonal
-        // (i, 7-i) lands on pixel centres (solid red or solid black). Every pixel
-        // on (i, i) resolves to two of the four samples.
-        ->and(array_unique(array_map(fn (int $i): string => pixelAt($pixels, $i, $i), range(0, 7))))->toBe(['800000ff']);
+        ->and($pixels)->toBe(textureBytes($resolved, 32, $whole, 0));
+
+    // Row zero is the top. Only the diagonal intersects the triangle's edge.
+    // With four samples a partially covered pixel is 1/4, 1/2 or 3/4 red.
+    for ($y = 0; $y < 8; $y++) {
+        for ($x = 0; $x < 8; $x++) {
+            $pixel = pixelAt($pixels, $x, $y);
+            if ($x === $y) {
+                expect($pixel)->toBeIn(['400000ff', '7f0000ff', '800000ff', 'bf0000ff']);
+            } else {
+                expect($pixel)->toBe($x < $y ? 'ff0000ff' : '000000ff');
+            }
+        }
+    }
 });

@@ -24,6 +24,10 @@
 #import <Metal/Metal.h>
 #import <QuartzCore/CAMetalLayer.h>
 #include <objc/runtime.h>
+#include <stddef.h>
+
+_Static_assert(sizeof(zend_long) >= sizeof(uintptr_t), "Metal addresses must fit in a PHP integer");
+_Static_assert(sizeof(zend_long) >= sizeof(NSUInteger), "Metal sizes must fit in a PHP integer");
 
 ZEND_BEGIN_MODULE_GLOBALS(metal)
 	HashTable boxes;               /* native address => zend_object*, not refcounted */
@@ -39,7 +43,7 @@ typedef struct {
 
 static zend_always_inline metal_object *metal_object_from(zend_object *obj)
 {
-	return (metal_object *) ((char *) obj - XtOffsetOf(metal_object, std));
+	return (metal_object *) ((char *) obj - offsetof(metal_object, std));
 }
 
 #define METAL_ID(zobj) (metal_object_from(zobj)->ptr)

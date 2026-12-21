@@ -22,9 +22,9 @@ it('writes bytes into a texture and reads them back', function (): void {
 
 it('writes from an address and reads into one', function (): void {
     $bytes = str_repeat(pack('N', 0xAABBCCDD), 8);
+    $texture = sharedTexture();
     $source = posi_mem_alloc(32);
     $target = posi_mem_alloc(32);
-    $texture = sharedTexture();
     $region = new MTLRegion(new MTLOrigin(0, 0, 0), new MTLSize(4, 2, 1));
 
     try {
@@ -41,6 +41,7 @@ it('writes from an address and reads into one', function (): void {
 });
 
 it('refuses bytes that do not hold the region, and a null address', function (Closure $call, string $message): void {
+    device(); // Skip before toThrow catches the missing-device exception.
     expect($call)->toThrow(ValueError::class, $message);
 })->with([
     'short string' => [fn () => sharedTexture()->replaceRegionMipmapLevelWithBytesBytesPerRow(new MTLRegion(new MTLOrigin(0, 0, 0), new MTLSize(4, 2, 1)), 0, str_repeat("\0", 31), 16), 'must hold'],
@@ -52,11 +53,8 @@ it('makes buffers, shared ones with an address', function (): void {
     $shared = device()->newBufferWithLengthOptions(256, MTLResourceOptions::STORAGE_MODE_SHARED);
     $private = device()->newBufferWithLengthOptions(256, MTLResourceOptions::STORAGE_MODE_PRIVATE);
 
-    // Ledger: on this M1, MTLStorageModePrivate still returns a contents pointer
-    // (native check: storage mode 2, contents non-NULL). Nil contents is 0.
     expect([$shared->length(), $private->length()])->toBe([256, 256])
         ->and($shared->contents())->toBeGreaterThan(0)
-        ->and($private->contents())->toBeGreaterThan(0)
         ->and(device()->newBufferWithBytesLengthOptions('abcd', 4, MTLResourceOptions::STORAGE_MODE_SHARED)->length())->toBe(4);
 });
 

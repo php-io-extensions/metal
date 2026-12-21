@@ -1,18 +1,25 @@
 # metal
 
 [![CI](https://img.shields.io/github/actions/workflow/status/php-io-extensions/metal/ci.yml?style=flat-square&label=CI)](https://github.com/php-io-extensions/metal/actions/workflows/ci.yml)
-[![Metal API](https://img.shields.io/badge/Metal_API-10.9%25_%28189%2F1738%29-blue?style=flat-square)](SUPPORT.md)
+[![Metal API](https://img.shields.io/badge/Metal_API-11.2%25_%28194%2F1738%29-blue?style=flat-square)](SUPPORT.md)
 
-1:1 PHP bindings of Metal, `CAMetalLayer` and `CAEDRMetadata`, as classes named after their native counterparts. Version 0.11.2. macOS only.
+1:1 PHP bindings of Metal, `CAMetalLayer` and `CAEDRMetadata`, as classes named after their native counterparts. Version 0.12.0. macOS only.
 
 A handle is one PHP object per native object, retained while PHP holds it. It depends on no other extension: a `CGSize` is `[width, height]`, a `CGColorSpaceRef` is its address, and an `NSError` is `['domain', 'code', 'localizedDescription']`. An `NSException` becomes `MetalException`.
 
 ## Requirements
 
 - macOS with Metal
-- PHP 8.4, NTS or ZTS
+- 64-bit PHP 8.4 or later, NTS or ZTS
 
 ## Install
+
+After the Homebrew bottles are published, choose the formula for your PHP version and thread mode. For example, on Apple silicon with Sequoia or Tahoe, use one of these for PHP 8.4.
+
+```bash
+brew install php-io-extensions/tap/php8.4-metal      # NTS
+brew install php-io-extensions/tap/php8.4-zts-metal  # ZTS
+```
 
 Through PIE:
 
@@ -86,9 +93,9 @@ $texture->getBytesBytesPerRowFromRegionMipmapLevel(
 ## Testing
 
 ```bash
-composer install
+php84 "$(command -v composer)" install
 php84 -d memory_limit=128M vendor/bin/pest
 zhp -d memory_limit=128M vendor/bin/pest
 ```
 
-`php84` is Homebrew `php@8.4`. `zhp` is `php@8.4-zts`. Both must be green. The suite also loads two extensions the package does not use: ext-posi, for the memory the texture tests read pixels into, and ext-appkit, for the `CGColorSpace` and window the layer tests join to a layer by address.
+`php84` is Homebrew `php@8.4`. `zhp` is `php@8.4-zts`. Pest 5 requires ext-appkit 0.12.x and ext-posi for the integration tests. Install both for each PHP before running Composer. The tap does this automatically from `require-dev`. Metal itself loads without either extension. On runners without a Metal device, GPU tests skip. The probe tests require a separate build with `--enable-metal-probes`.

@@ -57,20 +57,20 @@ it('takes a CGColorSpace by its address', function (): void {
     expect($layer->colorspace())->toBe($space->pointer());
     $layer->setColorspace(0);
     expect($layer->colorspace())->toBe(0);
-})->skip(! class_exists(CGColorSpace::class), 'needs ext-appkit for a CGColorSpace');
+});
 
 it('refuses the address of a CF object that is not a colour space', function (): void {
     $path = CGPath::createMutable();
 
     CAMetalLayer::layer()->setColorspace($path->pointer());
-})->throws(TypeError::class, 'must be the address of a CGColorSpace')
-    ->skip(! class_exists(CGPath::class), 'needs ext-appkit for a CGPath');
+})->throws(TypeError::class, 'must be the address of a CGColorSpace');
 
 it('refuses a drawable size that is not [width, height]', function (): void {
     CAMetalLayer::layer()->setDrawableSize(['width' => 1.0, 'height' => 2.0]);
 })->throws(ValueError::class, 'must be [width, height]');
 
 it('presents a drawable after a minimum duration and reports when it reached the screen', function (): void {
+    $device = device();
     $app = NSApplication::sharedApplication();
     $app->finishLaunching();
     $app->setActivationPolicy(NSApplicationActivationPolicy::REGULAR);
@@ -83,7 +83,6 @@ it('presents a drawable after a minimum duration and reports when it reached the
     };
     $window = NSWindow::initWithContentRectStyleMaskBackingDefer(new NSRect(0.0, 0.0, 160.0, 120.0), NSWindowStyleMask::TITLED->value, NSBackingStoreType::BUFFERED, false);
     $window->setReleasedWhenClosed(false);
-    $device = device();
     $layer = CAMetalLayer::layer();
     $layer->setDevice($device);
     $layer->setPixelFormat(MTLPixelFormat::BGRA8_UNORM);
@@ -100,9 +99,8 @@ it('presents a drawable after a minimum duration and reports when it reached the
     expect($window->occlusionState() & NSWindowOcclusionState::VISIBLE->value)->not->toBe(0);
     $queue = $device->newCommandQueue();
 
-    // A frame loop: each drawable waited on for at most half a second. A fresh layer's first
-    // drawable is never shown, nor one presented after the layer idled a second, so plain frames
-    // run first and the two timed presents come last.
+    // Warm up the layer before measuring the two timed presents. Give the
+    // window server longer to report their timestamps on busy runners.
     $presented = [];
     foreach (['plain', 'plain', 'plain', 'plain', 'after', 'at'] as $how) {
         $drawable = $layer->nextDrawable();
@@ -114,7 +112,8 @@ it('presents a drawable after a minimum duration and reports when it reached the
         };
         $commands->commit();
         $commands->waitUntilCompleted();
-        $until = microtime(true) + 0.5;
+        expect($commands->status())->toBe(MTLCommandBufferStatus::COMPLETED);
+        $until = microtime(true) + ($how === 'plain' ? 0.5 : 2.0);
         while ($drawable->presentedTime() === 0.0 && microtime(true) < $until) {
             $pump();
         }
@@ -126,4 +125,4 @@ it('presents a drawable after a minimum duration and reports when it reached the
         ->and($at[1])->toBeGreaterThan($after[1])
         ->and($at[0])->not->toBe($after[0]);
     $window->close();
-})->skip(! class_exists(NSWindow::class), 'needs ext-appkit for an on-screen layer');
+});

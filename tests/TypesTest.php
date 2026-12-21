@@ -38,3 +38,10 @@ it('carries the SDK values for the enums', function (MTLPixelFormat|MTLLoadActio
 it('refuses a region without both halves', function (): void {
     expect(fn () => new MTLRegion(new MTLOrigin(0, 0, 0), null))->toThrow(TypeError::class);
 });
+
+it('preserves sizes above 32 bits without allocating a texture', function (): void {
+    $descriptor = MTLTextureDescriptor::new();
+    $descriptor->setWidth(0x1_0000_0001);
+
+    expect($descriptor->width())->toBe(0x1_0000_0001);
+});

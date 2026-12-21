@@ -23,8 +23,10 @@ it('boxes the object at an address, and null for address 0', function (): void {
 });
 
 it('cannot be constructed, cloned or serialized', function (): void {
+    $device = device();
+
     expect(fn () => new ReflectionClass(MTLDevice::class))->not->toThrow(Throwable::class)
         ->and((new ReflectionClass(MTLDevice::class))->getConstructor()->isPrivate())->toBeTrue()
-        ->and(fn () => clone device())->toThrow(Error::class)
-        ->and(fn () => serialize(device()))->toThrow(Exception::class);
+        ->and(fn () => clone $device)->toThrow(Error::class)
+        ->and(fn () => serialize($device))->toThrow(Exception::class);
 });
