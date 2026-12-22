@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-22
+
+* Metal 0.12.1 drops `php-64bit` from `require`. PIE's platform repository offers `php`, `ext-*` and `lib-*` packages only, so PIE could not install 0.12.0. The compile-time width checks in `src/runtime.h` enforce 64-bit PHP.
+
 ## 2026-12-20
 
 * Layer integration now verifies shared state through AppKit and Metal offscreen. The suite no longer waits for window visibility or presentation timestamps. Crash probes run only when selected explicitly.

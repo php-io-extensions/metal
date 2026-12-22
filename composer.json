@@ -16,8 +16,7 @@
         }
     ],
     "require": {
-        "php": ">=8.4",
-        "php-64bit": "*"
+        "php": ">=8.4"
     },
     "require-dev": {
         "pestphp/pest": "^5.0",

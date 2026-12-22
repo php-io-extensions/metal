@@ -3,7 +3,7 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/php-io-extensions/metal/ci.yml?style=flat-square&label=CI)](https://github.com/php-io-extensions/metal/actions/workflows/ci.yml)
 [![Metal API](https://img.shields.io/badge/Metal_API-11.2%25_%28194%2F1738%29-blue?style=flat-square)](SUPPORT.md)
 
-1:1 PHP bindings of Metal, `CAMetalLayer` and `CAEDRMetadata`, as classes named after their native counterparts. Version 0.12.0. macOS only.
+1:1 PHP bindings of Metal, `CAMetalLayer` and `CAEDRMetadata`, as classes named after their native counterparts. Version 0.12.1. macOS only.
 
 A handle is one PHP object per native object, retained while PHP holds it. It depends on no other extension: a `CGSize` is `[width, height]`, a `CGColorSpaceRef` is its address, and an `NSError` is `['domain', 'code', 'localizedDescription']`. An `NSException` becomes `MetalException`.
 
