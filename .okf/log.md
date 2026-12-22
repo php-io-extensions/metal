@@ -3,6 +3,7 @@
 ## 2026-12-22
 
 * Metal 0.12.1 drops `php-64bit` from `require`. PIE's platform repository offers `php`, `ext-*` and `lib-*` packages only, so PIE could not install 0.12.0. The compile-time width checks in `src/runtime.h` enforce 64-bit PHP.
+* CI runs on macOS 26 only. A push to `main` reuses the `0.12.x` result for the same commit, and tag pushes start no tests.
 
 ## 2026-12-20
 
