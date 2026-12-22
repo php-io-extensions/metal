@@ -68,6 +68,7 @@ jobs:
           SERIES: ${{ matrix.php }}
           TS: ${{ matrix.ts }}
         run: |
+          brew update
           brew tap php-io-extensions/tap
           brew tap shivammathur/php
           brew trust --tap php-io-extensions/tap shivammathur/php
