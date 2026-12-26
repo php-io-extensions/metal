@@ -41,7 +41,7 @@ it('writes from an address and reads into one', function (): void {
 });
 
 it('refuses bytes that do not hold the region, and a null address', function (Closure $call, string $message): void {
-    device(); // Skip before toThrow catches the missing-device exception.
+    device(); // Without a device this fails here, by name, not inside toThrow.
     expect($call)->toThrow(ValueError::class, $message);
 })->with([
     'short string' => [fn () => sharedTexture()->replaceRegionMipmapLevelWithBytesBytesPerRow(new MTLRegion(new MTLOrigin(0, 0, 0), new MTLSize(4, 2, 1)), 0, str_repeat("\0", 31), 16), 'must hold'],

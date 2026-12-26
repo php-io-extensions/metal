@@ -29,9 +29,11 @@ zhp -d memory_limit=128M vendor/bin/pest
 rm -rf vendor composer.lock .phpunit.cache
 ```
 
-Both Pest 5 suites must exit 0. Load ext-posi for GPU pixel readback and ext-appkit for offscreen layer and color space tests. Both extensions are required for testing. The tap installs matching bottles from `require-dev` for each PHP. Tests needing a Metal device skip when none is available. The default suite excludes crash probes. Run `vendor/bin/pest tests/Probes` explicitly on a separate probe build.
+Both Pest 5 suites must exit 0. Load ext-posi for GPU pixel readback and ext-appkit for offscreen layer and color space tests. Both extensions are required for testing. The tap installs matching bottles from `require-dev` for each PHP. A test that needs a Metal device fails, by name, where there is none. The default suite excludes crash probes. Run `vendor/bin/pest tests/Probes` explicitly on a separate probe build; a probe's child process loads the `.so` env `METAL_PROBE_EXT` names, else the one in the PHP's `extension_dir`.
 
-Pushing a `v*` tag dispatches a build to `php-io-extensions/homebrew-tap` using `BREW_DISPATCH_TOKEN`. The tap builds and tests Sequoia and Tahoe bottles for PHP 8.4, 8.5 and 8.6, both NTS and ZTS.
+CI (`.github/workflows/ci.yml`, `.github/scripts/cells.sh`) is one job per macOS on the runner its `RUNNER_MACOS_15`, `RUNNER_MACOS_26` or `RUNNER_MACOS_27` variable names: Sequoia builds and tests all six PHPs, Tahoe and Golden Gate one each. Each job checks the module loads with no other extension, installs ext-appkit and ext-posi from the tap, and runs `tests/Probes` on a probe build of its first PHP.
+
+Pushing a `v*` tag dispatches a build to `php-io-extensions/homebrew-tap` using `BREW_DISPATCH_TOKEN`. `extra.venusian.system.brew.bottles` is `per-release` in `composer.json`, so the tap builds and tests bottles on each macOS release it lists, for PHP 8.4, 8.5 and 8.6, both NTS and ZTS.
 
 The gate test draws a stencil-then-cover triangle into a 4× target, resolves it, blits through a buffer, and reads the pixels back.
 

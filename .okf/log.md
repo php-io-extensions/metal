@@ -1,5 +1,11 @@
 # Log
 
+## 2026-12-26
+
+* Metal 0.12.2: `PHP_METAL_VERSION`, no API or behaviour change. Homebrew bottles are built on each macOS release (`extra.venusian.system.brew.bottles` is `per-release`).
+* Tests: a test that needs a Metal device fails where there is none; it skipped before. A probe's child process loads the module env `METAL_PROBE_EXT` names, so `tests/Probes` runs against a build that is not installed.
+* CI: one job per macOS on the `RUNNER_MACOS_*` runners, every PHP of a job built and tested inside it, modules cached by their sources, a five-minute limit on the suite, and `tests/Probes` on a probe build ([build](/runbooks/build.md)). 62 passed and 16 probe tests passed on Homebrew PHP 8.4 NTS; 62 passed on the other five.
+
 ## 2026-12-22
 
 * Metal 0.12.1 drops `php-64bit` from `require`. PIE's platform repository offers `php`, `ext-*` and `lib-*` packages only, so PIE could not install 0.12.0. The compile-time width checks in `src/runtime.h` enforce 64-bit PHP.

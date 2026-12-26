@@ -14,7 +14,7 @@ foreach (['appkit', 'posi'] as $extension) {
 
 function device(): MTLDevice
 {
-    return MTLCreateSystemDefaultDevice() ?? test()->markTestSkipped('This Mac has no Metal device');
+    return MTLCreateSystemDefaultDevice() ?? throw new RuntimeException('MTLCreateSystemDefaultDevice() returned no device: the Metal test suite needs one');
 }
 
 function sharedTexture(int $width = 4, int $height = 2): MTLTexture
@@ -106,7 +106,8 @@ function requireProbeBuild(): void
 }
 
 /**
- * Runs $code in a child of this PHP with only ext-metal loaded, after a prelude that defines
+ * Runs $code in a child of this PHP with only ext-metal loaded (the .so env METAL_PROBE_EXT names,
+ * else the one in this PHP's extension_dir), after a prelude that defines
  * $device, sharedTexture() and renderEncoder(). $siteOff names the kept site METAL_PROBE_OFF
  * turns off, null keeps every site. $gmalloc runs the child under libgmalloc with Zend's
  * allocator off, so a native over-read of PHP memory faults at the guard page.
@@ -144,7 +145,9 @@ function metalProbe(string $code, ?string $siteOff, bool $gmalloc = false): arra
         $env['USE_ZEND_ALLOC'] = '0';
     }
 
-    $command = [PHP_BINARY, '-n', '-d', 'memory_limit=128M', '-d', 'extension='.ini_get('extension_dir').'/metal.so', $file];
+    $given = getenv('METAL_PROBE_EXT');
+    $module = is_string($given) && $given !== '' ? $given : ini_get('extension_dir').'/metal.so';
+    $command = [PHP_BINARY, '-n', '-d', 'memory_limit=128M', '-d', 'extension='.$module, $file];
     $process = proc_open($command, [0 => ['file', '/dev/null', 'r'], 1 => ['pipe', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes, null, $env);
     $stdout = (string) stream_get_contents($pipes[1]);
     fclose($pipes[1]);
