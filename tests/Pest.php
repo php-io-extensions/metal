@@ -106,6 +106,19 @@ function requireProbeBuild(): void
 }
 
 /**
+ * Skips a probe whose crash happens in Metal's code for a physical Apple GPU when this macOS is
+ * a virtual machine's guest (sysctl kern.hv_vmm_present is 1). A guest's Metal device is "Apple
+ * Paravirtual device", which takes the same call and carries on, so the crash cannot be shown
+ * there. The refusal itself is asserted on every Mac in tests/CommandTest.php.
+ */
+function requireHardwareGpu(): void
+{
+    if (trim((string) shell_exec('/usr/sbin/sysctl -n kern.hv_vmm_present')) === '1') {
+        test()->markTestSkipped('The crash needs a physical Apple GPU; this macOS is a virtual machine, whose paravirtual GPU survives the call');
+    }
+}
+
+/**
  * Runs $code in a child of this PHP with only ext-metal loaded (the .so env METAL_PROBE_EXT names,
  * else the one in this PHP's extension_dir), after a prelude that defines
  * $device, sharedTexture() and renderEncoder(). $siteOff names the kept site METAL_PROBE_OFF

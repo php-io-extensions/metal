@@ -7,7 +7,10 @@ declare(strict_types=1);
 // render encoder writes its binding table at that index. An index past Metal's limit but positive
 // (1000) does not crash; only the wrapped one does.
 
-beforeEach(fn () => requireProbeBuild());
+beforeEach(function (): void {
+    requireProbeBuild();
+    requireHardwareGpu();
+});
 
 it('refuses a negative binding index, which the render encoder writes out of bounds with (SIGSEGV) without the refusal', function (string $call, string $site, string $message): void {
     $code = "\$encoder = renderEncoder(\$device);\ntry {\n    {$call};\n} finally {\n    \$encoder->endEncoding();\n}";

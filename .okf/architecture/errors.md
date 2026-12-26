@@ -5,7 +5,7 @@ description: An NSError comes back by reference as an array of its domain, code 
 resource: src/runtime.m
 tags: [metal, errors]
 status: draft
-generated: { by: claude/opus-5.5, at: 2026-12-03T04:30:37Z }
+generated: { by: claude/fable-5.2, at: 2026-12-26T16:00:00Z }
 sources:
   - id: runtime
     resource: src/runtime.m
@@ -41,6 +41,8 @@ A refusal is kept only where a probe build shows the native call crash without i
 | `metal-fragment-sampler-index` | `setFragmentSamplerStateAtIndex` index below 0 | SIGSEGV |
 | `metal-depth-stencil-null` | `setDepthStencilState` given `null` | SIGSEGV: Apple's G13X render context reads through nil (`EXC_BAD_ACCESS` at `0x48` in `-[AGXG13XFamilyRenderContext setDepthStencilState:]`) |
 | `metal-buffer-copy-range` | `copyFromBufferSourceOffsetToBufferDestinationOffsetSize` whose offset plus size passes either buffer's length | SIGABRT: IOGPU asserts in `_ioGPUResourceListAddResourceEntry` once the size runs a page past the end |
+
+The eight sites from `metal-vertex-buffer-index` to `metal-buffer-copy-range` crash in Metal's code for a physical Apple GPU (measured on "Apple M1 Pro", 2026-12-26). In a virtual machine's guest the device is "Apple Paravirtual device", and the same nine calls return with the check off (measured in a macOS 15.7.7 guest). Their probes (`BufferCopyRangeTest`, `EncoderIndexTest`, `NullObjectTest`) call `requireHardwareGpu()`, which skips them where `sysctl kern.hv_vmm_present` is 1; the refusals themselves are asserted on every Mac in `tests/CommandTest.php`. The other sites fault in Metal's CPU-side copy on either device, and their probes run everywhere.
 
 Any other address is trusted. Every other integer reaches Metal as `(NSUInteger)`, negative ones included: Metal takes the value, or raises an `NSException` (under `METAL_ERROR_MODE=1`) that becomes `MetalException`. A positive index past Metal's limit (1000) does not crash the encoder; only the wrapped negative one does. `setColorspace(0)` is a NULL `CGColorSpaceRef`, which Core Animation takes.
 

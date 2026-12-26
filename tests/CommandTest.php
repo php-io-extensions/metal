@@ -34,6 +34,39 @@ it('refuses vertex bytes shorter than the length given', function (): void {
     }
 });
 
+it('refuses a negative binding index and a null depth-stencil state on a render encoder', function (Closure $call, string $message): void {
+    $pass = MTLRenderPassDescriptor::renderPassDescriptor();
+    $pass->colorAttachments()->objectAtIndexedSubscript(0)->setTexture(sharedTexture(2, 2));
+    $encoder = device()->newCommandQueue()->commandBuffer()->renderCommandEncoderWithDescriptor($pass);
+    try {
+        expect(fn () => $call($encoder))->toThrow(ValueError::class, $message);
+    } finally {
+        $encoder->endEncoding();
+    }
+})->with([
+    'vertex buffer' => [fn (MTLRenderCommandEncoder $encoder) => $encoder->setVertexBufferOffsetAtIndex(device()->newBufferWithLengthOptions(16, MTLResourceOptions::STORAGE_MODE_SHARED), 0, -1), 'setVertexBufferOffsetAtIndex(): Argument #3 ($index) must be greater than or equal to 0'],
+    'vertex bytes' => [fn (MTLRenderCommandEncoder $encoder) => $encoder->setVertexBytesLengthAtIndex('abcd', 4, -1), 'setVertexBytesLengthAtIndex(): Argument #3 ($index) must be greater than or equal to 0'],
+    'fragment bytes' => [fn (MTLRenderCommandEncoder $encoder) => $encoder->setFragmentBytesLengthAtIndex('abcd', 4, -1), 'setFragmentBytesLengthAtIndex(): Argument #3 ($index) must be greater than or equal to 0'],
+    'vertex texture' => [fn (MTLRenderCommandEncoder $encoder) => $encoder->setVertexTextureAtIndex(sharedTexture(), -1), 'setVertexTextureAtIndex(): Argument #2 ($index) must be greater than or equal to 0'],
+    'vertex sampler' => [fn (MTLRenderCommandEncoder $encoder) => $encoder->setVertexSamplerStateAtIndex(null, -1), 'setVertexSamplerStateAtIndex(): Argument #2 ($index) must be greater than or equal to 0'],
+    'fragment texture' => [fn (MTLRenderCommandEncoder $encoder) => $encoder->setFragmentTextureAtIndex(sharedTexture(), -1), 'setFragmentTextureAtIndex(): Argument #2 ($index) must be greater than or equal to 0'],
+    'fragment sampler' => [fn (MTLRenderCommandEncoder $encoder) => $encoder->setFragmentSamplerStateAtIndex(null, -1), 'setFragmentSamplerStateAtIndex(): Argument #2 ($index) must be greater than or equal to 0'],
+    'depth-stencil state' => [fn (MTLRenderCommandEncoder $encoder) => $encoder->setDepthStencilState(null), 'setDepthStencilState(): Argument #1 ($state) must not be null'],
+]);
+
+it('refuses a buffer copy that does not fit in both buffers', function (): void {
+    $source = device()->newBufferWithLengthOptions(16, MTLResourceOptions::STORAGE_MODE_SHARED);
+    $destination = device()->newBufferWithLengthOptions(16, MTLResourceOptions::STORAGE_MODE_SHARED);
+    $commands = device()->newCommandQueue()->commandBuffer();
+    $blit = $commands->blitCommandEncoder();
+    try {
+        expect(fn () => $blit->copyFromBufferSourceOffsetToBufferDestinationOffsetSize($source, 0, $destination, 0, 4096))
+            ->toThrow(ValueError::class, 'Argument #5 ($size) must fit in both buffers from their offsets');
+    } finally {
+        $blit->endEncoding();
+    }
+});
+
 it('copies a texture through a buffer and back', function (): void {
     $source = sharedTexture(4, 2);
     $bytes = random_bytes(32);

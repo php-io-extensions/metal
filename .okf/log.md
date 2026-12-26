@@ -4,6 +4,7 @@
 
 * Metal 0.12.2: `PHP_METAL_VERSION`, no API or behaviour change. Homebrew bottles are built on each macOS release (`extra.venusian.system.brew.bottles` is `per-release`).
 * Tests: a test that needs a Metal device fails where there is none; it skipped before. A probe's child process loads the module env `METAL_PROBE_EXT` names, so `tests/Probes` runs against a build that is not installed.
+* Probes and virtual machines: nine probes show a crash that happens only on a physical Apple GPU; a guest's "Apple Paravirtual device" returns from the same calls. Those probes skip in a guest (`requireHardwareGpu()`), and `tests/CommandTest.php` asserts the nine refusals on every Mac ([errors](/architecture/errors.md)). On an M1 Pro: 71 passed, 16 probes passed. In a macOS 15.7.7 guest: 71 passed on all six PHPs, 7 probes passed and 9 skipped.
 * CI: one job per macOS on the `RUNNER_MACOS_*` runners, every PHP of a job built and tested inside it, modules cached by their sources, a five-minute limit on the suite, and `tests/Probes` on a probe build ([build](/runbooks/build.md)). 62 passed and 16 probe tests passed on Homebrew PHP 8.4 NTS; 62 passed on the other five.
 
 ## 2026-12-22

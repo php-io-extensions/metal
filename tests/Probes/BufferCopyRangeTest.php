@@ -6,7 +6,10 @@ declare(strict_types=1);
 // makes IOGPU add a resource entry past its list's capacity, and it asserts (SIGABRT). A copy inside both buffers
 // completes.
 
-beforeEach(fn () => requireProbeBuild());
+beforeEach(function (): void {
+    requireProbeBuild();
+    requireHardwareGpu();
+});
 
 it('refuses a buffer copy that does not fit in both buffers, which aborts the process (SIGABRT) without the refusal', function (): void {
     $code = <<<'PHP'
