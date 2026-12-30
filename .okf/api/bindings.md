@@ -18,7 +18,7 @@ Every class below is `final`. Handles have a private constructor, `pointer()`, a
 
 # Device
 
-`MTLCreateSystemDefaultDevice(): ?MTLDevice`. `MTLDevice`: `name`, `newCommandQueue`, `newTextureWithDescriptor`, `newBufferWithLengthOptions`, `newBufferWithBytesLengthOptions`, `newSamplerStateWithDescriptor`, `supportsTextureSampleCount`, `newLibraryWithSourceOptionsError`, `newRenderPipelineStateWithDescriptorError`, `newDepthStencilStateWithDescriptor`.
+`MTLCreateSystemDefaultDevice(): ?MTLDevice`. `MTLDevice`: `name`, `newCommandQueue`, `newTextureWithDescriptor`, `newBufferWithLengthOptions`, `newBufferWithBytesLengthOptions`, `newSamplerStateWithDescriptor`, `supportsTextureSampleCount`, `newLibraryWithSourceOptionsError`, `newRenderPipelineStateWithDescriptorError`, `newComputePipelineStateWithFunctionError`, `newDepthStencilStateWithDescriptor`.
 
 # Values and enums
 
@@ -38,13 +38,15 @@ Enums: `MTLPixelFormat`, `MTLLoadAction`, `MTLStoreAction`, `MTLPrimitiveType`, 
 
 # Pipelines
 
-`MTLCompileOptions`, `MTLLibrary`, `MTLFunction`, `MTLVertexDescriptor` and its attribute and layout arrays and descriptors, `MTLRenderPipelineDescriptor`, `MTLRenderPipelineColorAttachmentDescriptor` and its array, `MTLRenderPipelineState`, `MTLStencilDescriptor`, `MTLDepthStencilDescriptor`, `MTLDepthStencilState`.
+`MTLCompileOptions`, `MTLLibrary`, `MTLFunction`, `MTLVertexDescriptor` and its attribute and layout arrays and descriptors, `MTLRenderPipelineDescriptor`, `MTLRenderPipelineColorAttachmentDescriptor` and its array, `MTLRenderPipelineState`, `MTLComputePipelineState`, `MTLStencilDescriptor`, `MTLDepthStencilDescriptor`, `MTLDepthStencilState`.
 
 # Commands
 
-`MTLCommandQueue`, `MTLCommandBuffer`, `MTLRenderPassDescriptor` and its colour, depth, and stencil attachments, `MTLRenderCommandEncoder`, `MTLBlitCommandEncoder`.
+`MTLCommandQueue`, `MTLCommandBuffer`, `MTLRenderPassDescriptor` and its colour, depth, and stencil attachments, `MTLRenderCommandEncoder`, `MTLComputeCommandEncoder`, `MTLBlitCommandEncoder`.
 
-The render encoder binds textures and samplers to both stages by index: `setVertexTextureAtIndex`, `setVertexSamplerStateAtIndex`, `setFragmentTextureAtIndex`, `setFragmentSamplerStateAtIndex`.
+The compute encoder takes its pipeline, bytes, buffers, textures and samplers by index, and `dispatchThreadgroupsThreadsPerThreadgroup`.
+
+The render encoder binds buffers, textures and samplers to both stages by index: `setVertexBufferOffsetAtIndex`, `setFragmentBufferOffsetAtIndex`, `setVertexTextureAtIndex`, `setVertexSamplerStateAtIndex`, `setFragmentTextureAtIndex`, `setFragmentSamplerStateAtIndex`.
 
 `commandBuffer`, `renderCommandEncoderWithDescriptor`, and `blitCommandEncoder` return autoreleased objects and are retained by `metal_box`, so they outlive the pool.
 

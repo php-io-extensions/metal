@@ -1,5 +1,10 @@
 # Log
 
+## 2026-12-30
+
+* **0.12.3**: Metal's compute. `MTLDevice::newComputePipelineStateWithFunctionError`, `MTLComputePipelineState`, `MTLCommandBuffer::computeCommandEncoder` and `MTLComputeCommandEncoder` with its pipeline, bytes, buffers, textures, samplers, dispatch and end. `MTLRenderCommandEncoder::setFragmentBufferOffsetAtIndex` too. 78 passed on Homebrew PHP 8.4 ZTS.
+* **Measured on "Apple M6"**: an index below 0 given to the compute encoder's `setBufferOffsetAtIndex`, `setTextureAtIndex` or `setSamplerStateAtIndex` ends PHP with SIGSEGV, as the render encoder's did. No refusal is written for them: each needs a site in `bindings.json`.
+
 ## 2026-12-26
 
 * Metal 0.12.2: `PHP_METAL_VERSION`, no API or behaviour change. Homebrew bottles are built on each macOS release (`extra.venusian.system.brew.bottles` is `per-release`).

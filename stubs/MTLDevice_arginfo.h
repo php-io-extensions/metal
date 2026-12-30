@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: 09321eb4412df7e3300a960fb12ecee3b74304ee */
+ * Stub hash: 40a371788e3a445b68ab247706ab232f9f130aa8 */
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_MTLDevice___construct, 0, 0, 0)
 ZEND_END_ARG_INFO()
@@ -48,6 +48,11 @@ ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_MTLDevice_newRenderPipeline
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(1, error, IS_ARRAY, 1, "null")
 ZEND_END_ARG_INFO()
 
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_MTLDevice_newComputePipelineStateWithFunctionError, 0, 1, MTLComputePipelineState, 1)
+	ZEND_ARG_OBJ_INFO(0, function, MTLFunction, 0)
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(1, error, IS_ARRAY, 1, "null")
+ZEND_END_ARG_INFO()
+
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_MTLDevice_newDepthStencilStateWithDescriptor, 0, 1, MTLDepthStencilState, 1)
 	ZEND_ARG_OBJ_INFO(0, descriptor, MTLDepthStencilDescriptor, 0)
 ZEND_END_ARG_INFO()
@@ -66,6 +71,7 @@ ZEND_METHOD(MTLDevice, newSamplerStateWithDescriptor);
 ZEND_METHOD(MTLDevice, supportsTextureSampleCount);
 ZEND_METHOD(MTLDevice, newLibraryWithSourceOptionsError);
 ZEND_METHOD(MTLDevice, newRenderPipelineStateWithDescriptorError);
+ZEND_METHOD(MTLDevice, newComputePipelineStateWithFunctionError);
 ZEND_METHOD(MTLDevice, newDepthStencilStateWithDescriptor);
 ZEND_METHOD(MTLDevice, newCommandQueue);
 
@@ -81,6 +87,7 @@ static const zend_function_entry class_MTLDevice_methods[] = {
 	ZEND_ME(MTLDevice, supportsTextureSampleCount, arginfo_class_MTLDevice_supportsTextureSampleCount, ZEND_ACC_PUBLIC)
 	ZEND_ME(MTLDevice, newLibraryWithSourceOptionsError, arginfo_class_MTLDevice_newLibraryWithSourceOptionsError, ZEND_ACC_PUBLIC)
 	ZEND_ME(MTLDevice, newRenderPipelineStateWithDescriptorError, arginfo_class_MTLDevice_newRenderPipelineStateWithDescriptorError, ZEND_ACC_PUBLIC)
+	ZEND_ME(MTLDevice, newComputePipelineStateWithFunctionError, arginfo_class_MTLDevice_newComputePipelineStateWithFunctionError, ZEND_ACC_PUBLIC)
 	ZEND_ME(MTLDevice, newDepthStencilStateWithDescriptor, arginfo_class_MTLDevice_newDepthStencilStateWithDescriptor, ZEND_ACC_PUBLIC)
 	ZEND_ME(MTLDevice, newCommandQueue, arginfo_class_MTLDevice_newCommandQueue, ZEND_ACC_PUBLIC)
 	ZEND_FE_END

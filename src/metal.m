@@ -56,6 +56,8 @@ zend_class_entry *metal_ce_MTLRenderPipelineDescriptor;
 zend_class_entry *metal_ce_MTLRenderPipelineColorAttachmentDescriptorArray;
 zend_class_entry *metal_ce_MTLRenderPipelineColorAttachmentDescriptor;
 zend_class_entry *metal_ce_MTLRenderPipelineState;
+zend_class_entry *metal_ce_MTLComputePipelineState;
+zend_class_entry *metal_ce_MTLComputeCommandEncoder;
 zend_class_entry *metal_ce_MTLStencilDescriptor;
 zend_class_entry *metal_ce_MTLDepthStencilDescriptor;
 zend_class_entry *metal_ce_MTLDepthStencilState;

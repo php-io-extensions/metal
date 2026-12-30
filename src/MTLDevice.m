@@ -146,6 +146,26 @@ ZEND_METHOD(MTLDevice, newRenderPipelineStateWithDescriptorError)
 	METAL_END
 }
 
+ZEND_METHOD(MTLDevice, newComputePipelineStateWithFunctionError)
+{
+	zend_object *function;
+	zval *error_ref = NULL;
+
+	ZEND_PARSE_PARAMETERS_START(1, 2)
+		Z_PARAM_OBJ_OF_CLASS(function, metal_ce_MTLFunction)
+		Z_PARAM_OPTIONAL
+		Z_PARAM_ZVAL(error_ref)
+	ZEND_PARSE_PARAMETERS_END();
+
+	METAL_BEGIN
+		NSError *error = nil;
+		id<MTLComputePipelineState> state = [(id<MTLDevice>) METAL_ID(Z_OBJ_P(ZEND_THIS)) newComputePipelineStateWithFunction:(id<MTLFunction>) METAL_ID(function) error:&error];
+
+		metal_nserror_out(error_ref, error);
+		metal_box_owned(return_value, state, metal_ce_MTLComputePipelineState);
+	METAL_END
+}
+
 ZEND_METHOD(MTLDevice, newDepthStencilStateWithDescriptor)
 {
 	zend_object *descriptor;

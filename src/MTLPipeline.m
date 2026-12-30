@@ -23,6 +23,7 @@ void metal_register_MTLPipeline(void)
 	metal_setup_class(&metal_ce_MTLRenderPipelineColorAttachmentDescriptorArray, register_class_MTLRenderPipelineColorAttachmentDescriptorArray);
 	metal_setup_class(&metal_ce_MTLRenderPipelineColorAttachmentDescriptor, register_class_MTLRenderPipelineColorAttachmentDescriptor);
 	metal_setup_class(&metal_ce_MTLRenderPipelineState, register_class_MTLRenderPipelineState);
+	metal_setup_class(&metal_ce_MTLComputePipelineState, register_class_MTLComputePipelineState);
 	metal_setup_class(&metal_ce_MTLStencilDescriptor, register_class_MTLStencilDescriptor);
 	metal_setup_class(&metal_ce_MTLDepthStencilDescriptor, register_class_MTLDepthStencilDescriptor);
 	metal_setup_class(&metal_ce_MTLDepthStencilState, register_class_MTLDepthStencilState);
@@ -361,6 +362,32 @@ METAL_ENUM_SET(MTLRenderPipelineColorAttachmentDescriptor, setDestinationAlphaBl
 
 METAL_REJECT_CONSTRUCT(MTLRenderPipelineState)
 METAL_POINTER_METHODS(MTLRenderPipelineState)
+
+/* Private: PHP itself keeps it from being called. */
+ZEND_METHOD(MTLComputePipelineState, __construct)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+}
+
+METAL_POINTER_METHODS(MTLComputePipelineState)
+
+ZEND_METHOD(MTLComputePipelineState, maxTotalThreadsPerThreadgroup)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+
+	METAL_BEGIN
+		RETURN_LONG((zend_long) [(id<MTLComputePipelineState>) THIS_ID maxTotalThreadsPerThreadgroup]);
+	METAL_END
+}
+
+ZEND_METHOD(MTLComputePipelineState, threadExecutionWidth)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+
+	METAL_BEGIN
+		RETURN_LONG((zend_long) [(id<MTLComputePipelineState>) THIS_ID threadExecutionWidth]);
+	METAL_END
+}
 
 METAL_REJECT_CONSTRUCT(MTLStencilDescriptor)
 METAL_POINTER_METHODS(MTLStencilDescriptor)

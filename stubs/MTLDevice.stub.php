@@ -33,6 +33,9 @@ final class MTLDevice
 
     public function newRenderPipelineStateWithDescriptorError(MTLRenderPipelineDescriptor $descriptor, ?array &$error = null): ?MTLRenderPipelineState {}
 
+    /** $error receives the NSError Metal reports, as ['domain', 'code', 'localizedDescription'], or null. */
+    public function newComputePipelineStateWithFunctionError(MTLFunction $function, ?array &$error = null): ?MTLComputePipelineState {}
+
     public function newDepthStencilStateWithDescriptor(MTLDepthStencilDescriptor $descriptor): ?MTLDepthStencilState {}
 
     public function newCommandQueue(): ?MTLCommandQueue {}

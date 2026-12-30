@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: 5c244ff87ffa14c36cf4b858d0b3f795285c74cb */
+ * Stub hash: e25972824b1cb263f0606531f4aba9a3db304c9c */
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_MTLCompileOptions___construct, 0, 0, 0)
 ZEND_END_ARG_INFO()
@@ -229,6 +229,16 @@ ZEND_END_ARG_INFO()
 
 #define arginfo_class_MTLRenderPipelineState_fromPointer arginfo_class_MTLCompileOptions_fromPointer
 
+#define arginfo_class_MTLComputePipelineState___construct arginfo_class_MTLCompileOptions___construct
+
+#define arginfo_class_MTLComputePipelineState_maxTotalThreadsPerThreadgroup arginfo_class_MTLCompileOptions_pointer
+
+#define arginfo_class_MTLComputePipelineState_threadExecutionWidth arginfo_class_MTLCompileOptions_pointer
+
+#define arginfo_class_MTLComputePipelineState_pointer arginfo_class_MTLCompileOptions_pointer
+
+#define arginfo_class_MTLComputePipelineState_fromPointer arginfo_class_MTLCompileOptions_fromPointer
+
 #define arginfo_class_MTLStencilDescriptor___construct arginfo_class_MTLCompileOptions___construct
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_MTLStencilDescriptor_new, 0, 0, MTLStencilDescriptor, 0)
@@ -395,6 +405,11 @@ ZEND_METHOD(MTLRenderPipelineColorAttachmentDescriptor, fromPointer);
 ZEND_METHOD(MTLRenderPipelineState, __construct);
 ZEND_METHOD(MTLRenderPipelineState, pointer);
 ZEND_METHOD(MTLRenderPipelineState, fromPointer);
+ZEND_METHOD(MTLComputePipelineState, __construct);
+ZEND_METHOD(MTLComputePipelineState, maxTotalThreadsPerThreadgroup);
+ZEND_METHOD(MTLComputePipelineState, threadExecutionWidth);
+ZEND_METHOD(MTLComputePipelineState, pointer);
+ZEND_METHOD(MTLComputePipelineState, fromPointer);
 ZEND_METHOD(MTLStencilDescriptor, __construct);
 ZEND_METHOD(MTLStencilDescriptor, new);
 ZEND_METHOD(MTLStencilDescriptor, stencilCompareFunction);
@@ -562,6 +577,15 @@ static const zend_function_entry class_MTLRenderPipelineState_methods[] = {
 	ZEND_FE_END
 };
 
+static const zend_function_entry class_MTLComputePipelineState_methods[] = {
+	ZEND_ME(MTLComputePipelineState, __construct, arginfo_class_MTLComputePipelineState___construct, ZEND_ACC_PRIVATE)
+	ZEND_ME(MTLComputePipelineState, maxTotalThreadsPerThreadgroup, arginfo_class_MTLComputePipelineState_maxTotalThreadsPerThreadgroup, ZEND_ACC_PUBLIC)
+	ZEND_ME(MTLComputePipelineState, threadExecutionWidth, arginfo_class_MTLComputePipelineState_threadExecutionWidth, ZEND_ACC_PUBLIC)
+	ZEND_ME(MTLComputePipelineState, pointer, arginfo_class_MTLComputePipelineState_pointer, ZEND_ACC_PUBLIC)
+	ZEND_ME(MTLComputePipelineState, fromPointer, arginfo_class_MTLComputePipelineState_fromPointer, ZEND_ACC_PUBLIC|ZEND_ACC_STATIC)
+	ZEND_FE_END
+};
+
 static const zend_function_entry class_MTLStencilDescriptor_methods[] = {
 	ZEND_ME(MTLStencilDescriptor, __construct, arginfo_class_MTLStencilDescriptor___construct, ZEND_ACC_PRIVATE)
 	ZEND_ME(MTLStencilDescriptor, new, arginfo_class_MTLStencilDescriptor_new, ZEND_ACC_PUBLIC|ZEND_ACC_STATIC)
@@ -720,6 +744,16 @@ static zend_class_entry *register_class_MTLRenderPipelineState(void)
 	zend_class_entry ce, *class_entry;
 
 	INIT_CLASS_ENTRY(ce, "MTLRenderPipelineState", class_MTLRenderPipelineState_methods);
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL|ZEND_ACC_NOT_SERIALIZABLE);
+
+	return class_entry;
+}
+
+static zend_class_entry *register_class_MTLComputePipelineState(void)
+{
+	zend_class_entry ce, *class_entry;
+
+	INIT_CLASS_ENTRY(ce, "MTLComputePipelineState", class_MTLComputePipelineState_methods);
 	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL|ZEND_ACC_NOT_SERIALIZABLE);
 
 	return class_entry;

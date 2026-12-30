@@ -94,6 +94,8 @@ extern zend_class_entry *metal_ce_MTLRenderPipelineDescriptor;
 extern zend_class_entry *metal_ce_MTLRenderPipelineColorAttachmentDescriptorArray;
 extern zend_class_entry *metal_ce_MTLRenderPipelineColorAttachmentDescriptor;
 extern zend_class_entry *metal_ce_MTLRenderPipelineState;
+extern zend_class_entry *metal_ce_MTLComputePipelineState;
+extern zend_class_entry *metal_ce_MTLComputeCommandEncoder;
 extern zend_class_entry *metal_ce_MTLStencilDescriptor;
 extern zend_class_entry *metal_ce_MTLDepthStencilDescriptor;
 extern zend_class_entry *metal_ce_MTLDepthStencilState;

@@ -19,6 +19,7 @@ void metal_register_MTLCommand(void)
 	metal_setup_class(&metal_ce_MTLRenderPassDepthAttachmentDescriptor, register_class_MTLRenderPassDepthAttachmentDescriptor);
 	metal_setup_class(&metal_ce_MTLRenderPassStencilAttachmentDescriptor, register_class_MTLRenderPassStencilAttachmentDescriptor);
 	metal_setup_class(&metal_ce_MTLRenderCommandEncoder, register_class_MTLRenderCommandEncoder);
+	metal_setup_class(&metal_ce_MTLComputeCommandEncoder, register_class_MTLComputeCommandEncoder);
 	metal_setup_class(&metal_ce_MTLBlitCommandEncoder, register_class_MTLBlitCommandEncoder);
 }
 
@@ -144,6 +145,15 @@ ZEND_METHOD(MTLCommandBuffer, blitCommandEncoder)
 
 	METAL_BEGIN
 		metal_box(return_value, [(id<MTLCommandBuffer>) THIS_ID blitCommandEncoder], metal_ce_MTLBlitCommandEncoder);
+	METAL_END
+}
+
+ZEND_METHOD(MTLCommandBuffer, computeCommandEncoder)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+
+	METAL_BEGIN
+		metal_box(return_value, [(id<MTLCommandBuffer>) THIS_ID computeCommandEncoder], metal_ce_MTLComputeCommandEncoder);
 	METAL_END
 }
 
@@ -457,6 +467,24 @@ ZEND_METHOD(MTLRenderCommandEncoder, setVertexBufferOffsetAtIndex)
 	METAL_END
 }
 
+ZEND_METHOD(MTLRenderCommandEncoder, setFragmentBufferOffsetAtIndex)
+{
+	zend_object *buffer = NULL;
+	zend_long offset, index;
+
+	ZEND_PARSE_PARAMETERS_START(3, 3)
+		Z_PARAM_OBJ_OF_CLASS_OR_NULL(buffer, metal_ce_MTLBuffer)
+		Z_PARAM_LONG(offset)
+		Z_PARAM_LONG(index)
+	ZEND_PARSE_PARAMETERS_END();
+
+	METAL_BEGIN
+		[(id<MTLRenderCommandEncoder>) THIS_ID setFragmentBuffer:(buffer != NULL ? (id<MTLBuffer>) METAL_ID(buffer) : nil)
+			offset:(NSUInteger) offset
+			atIndex:(NSUInteger) index];
+	METAL_END
+}
+
 ZEND_METHOD(MTLRenderCommandEncoder, setVertexBytesLengthAtIndex)
 {
 	zend_string *bytes;
@@ -695,6 +723,119 @@ ZEND_METHOD(MTLRenderCommandEncoder, endEncoding)
 
 	METAL_BEGIN
 		[(id<MTLRenderCommandEncoder>) THIS_ID endEncoding];
+	METAL_END
+}
+
+/* Private: PHP itself keeps it from being called. */
+ZEND_METHOD(MTLComputeCommandEncoder, __construct)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+}
+
+METAL_POINTER_METHODS(MTLComputeCommandEncoder)
+
+ZEND_METHOD(MTLComputeCommandEncoder, setComputePipelineState)
+{
+	zend_object *state;
+
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+		Z_PARAM_OBJ_OF_CLASS(state, metal_ce_MTLComputePipelineState)
+	ZEND_PARSE_PARAMETERS_END();
+
+	METAL_BEGIN
+		[(id<MTLComputeCommandEncoder>) THIS_ID setComputePipelineState:(id<MTLComputePipelineState>) METAL_ID(state)];
+	METAL_END
+}
+
+ZEND_METHOD(MTLComputeCommandEncoder, setBytesLengthAtIndex)
+{
+	zend_string *bytes;
+	zend_long length, index;
+	const void *pointer;
+
+	ZEND_PARSE_PARAMETERS_START(3, 3)
+		Z_PARAM_STR(bytes)
+		Z_PARAM_LONG(length)
+		Z_PARAM_LONG(index)
+	ZEND_PARSE_PARAMETERS_END();
+
+	if (!metal_shader_bytes(bytes, length, index, &pointer)) {
+		RETURN_THROWS();
+	}
+
+	METAL_BEGIN
+		[(id<MTLComputeCommandEncoder>) THIS_ID setBytes:pointer length:(NSUInteger) length atIndex:(NSUInteger) index];
+	METAL_END
+}
+
+ZEND_METHOD(MTLComputeCommandEncoder, setBufferOffsetAtIndex)
+{
+	zend_object *buffer = NULL;
+	zend_long offset, index;
+
+	ZEND_PARSE_PARAMETERS_START(3, 3)
+		Z_PARAM_OBJ_OF_CLASS_OR_NULL(buffer, metal_ce_MTLBuffer)
+		Z_PARAM_LONG(offset)
+		Z_PARAM_LONG(index)
+	ZEND_PARSE_PARAMETERS_END();
+
+	METAL_BEGIN
+		[(id<MTLComputeCommandEncoder>) THIS_ID setBuffer:(buffer != NULL ? (id<MTLBuffer>) METAL_ID(buffer) : nil)
+			offset:(NSUInteger) offset
+			atIndex:(NSUInteger) index];
+	METAL_END
+}
+
+ZEND_METHOD(MTLComputeCommandEncoder, setTextureAtIndex)
+{
+	zend_object *texture = NULL;
+	zend_long index;
+
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_OBJ_OF_CLASS_OR_NULL(texture, metal_ce_MTLTexture)
+		Z_PARAM_LONG(index)
+	ZEND_PARSE_PARAMETERS_END();
+
+	METAL_BEGIN
+		[(id<MTLComputeCommandEncoder>) THIS_ID setTexture:(texture != NULL ? (id<MTLTexture>) METAL_ID(texture) : nil) atIndex:(NSUInteger) index];
+	METAL_END
+}
+
+ZEND_METHOD(MTLComputeCommandEncoder, setSamplerStateAtIndex)
+{
+	zend_object *sampler = NULL;
+	zend_long index;
+
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_OBJ_OF_CLASS_OR_NULL(sampler, metal_ce_MTLSamplerState)
+		Z_PARAM_LONG(index)
+	ZEND_PARSE_PARAMETERS_END();
+
+	METAL_BEGIN
+		[(id<MTLComputeCommandEncoder>) THIS_ID setSamplerState:(sampler != NULL ? (id<MTLSamplerState>) METAL_ID(sampler) : nil) atIndex:(NSUInteger) index];
+	METAL_END
+}
+
+ZEND_METHOD(MTLComputeCommandEncoder, dispatchThreadgroupsThreadsPerThreadgroup)
+{
+	zend_object *threadgroups, *threads;
+
+	ZEND_PARSE_PARAMETERS_START(2, 2)
+		Z_PARAM_OBJ_OF_CLASS(threadgroups, metal_ce_MTLSize)
+		Z_PARAM_OBJ_OF_CLASS(threads, metal_ce_MTLSize)
+	ZEND_PARSE_PARAMETERS_END();
+
+	METAL_BEGIN
+		[(id<MTLComputeCommandEncoder>) THIS_ID dispatchThreadgroups:metal_size_from(threadgroups) threadsPerThreadgroup:metal_size_from(threads)];
+	METAL_END
+}
+
+ZEND_METHOD(MTLComputeCommandEncoder, endEncoding)
+{
+	ZEND_PARSE_PARAMETERS_NONE();
+
+	METAL_BEGIN
+		[(id<MTLComputeCommandEncoder>) THIS_ID endEncoding];
 	METAL_END
 }
 

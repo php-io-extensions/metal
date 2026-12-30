@@ -28,6 +28,8 @@ final class MTLCommandBuffer
 
     public function blitCommandEncoder(): ?MTLBlitCommandEncoder {}
 
+    public function computeCommandEncoder(): ?MTLComputeCommandEncoder {}
+
     public function presentDrawable(CAMetalDrawable $drawable): void {}
 
     /** Shown no sooner than $duration seconds after the drawable before it. */
@@ -205,6 +207,8 @@ final class MTLRenderCommandEncoder
 
     public function setVertexBufferOffsetAtIndex(?MTLBuffer $buffer, int $offset, int $index): void {}
 
+    public function setFragmentBufferOffsetAtIndex(?MTLBuffer $buffer, int $offset, int $index): void {}
+
     /** $bytes must hold $length bytes. */
     public function setVertexBytesLengthAtIndex(string $bytes, int $length, int $index): void {}
 
@@ -230,6 +234,34 @@ final class MTLRenderCommandEncoder
     public function drawIndexedPrimitivesIndexCountIndexTypeIndexBufferIndexBufferOffset(MTLPrimitiveType $primitiveType, int $indexCount, MTLIndexType $indexType, MTLBuffer $indexBuffer, int $indexBufferOffset): void {}
 
     public function drawIndexedPrimitivesIndexCountIndexTypeIndexBufferIndexBufferOffsetInstanceCount(MTLPrimitiveType $primitiveType, int $indexCount, MTLIndexType $indexType, MTLBuffer $indexBuffer, int $indexBufferOffset, int $instanceCount): void {}
+
+    public function endEncoding(): void {}
+
+    public function pointer(): int {}
+
+    /** The object at $pointer (another extension's pointer()), trusted to be this class's native object; 0 is null. */
+    public static function fromPointer(int $pointer): ?static {}
+}
+
+/**
+ * @not-serializable
+ */
+final class MTLComputeCommandEncoder
+{
+    private function __construct() {}
+
+    public function setComputePipelineState(MTLComputePipelineState $state): void {}
+
+    /** $bytes must hold $length bytes. */
+    public function setBytesLengthAtIndex(string $bytes, int $length, int $index): void {}
+
+    public function setBufferOffsetAtIndex(?MTLBuffer $buffer, int $offset, int $index): void {}
+
+    public function setTextureAtIndex(?MTLTexture $texture, int $index): void {}
+
+    public function setSamplerStateAtIndex(?MTLSamplerState $sampler, int $index): void {}
+
+    public function dispatchThreadgroupsThreadsPerThreadgroup(MTLSize $threadgroupsPerGrid, MTLSize $threadsPerThreadgroup): void {}
 
     public function endEncoding(): void {}
 

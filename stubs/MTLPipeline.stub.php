@@ -263,6 +263,23 @@ final class MTLRenderPipelineState
 /**
  * @not-serializable
  */
+final class MTLComputePipelineState
+{
+    private function __construct() {}
+
+    public function maxTotalThreadsPerThreadgroup(): int {}
+
+    public function threadExecutionWidth(): int {}
+
+    public function pointer(): int {}
+
+    /** The object at $pointer (another extension's pointer()), trusted to be this class's native object; 0 is null. */
+    public static function fromPointer(int $pointer): ?static {}
+}
+
+/**
+ * @not-serializable
+ */
 final class MTLStencilDescriptor
 {
     private function __construct() {}
